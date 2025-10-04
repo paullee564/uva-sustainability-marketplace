@@ -27,7 +27,7 @@ SECRET_KEY = "django-insecure-8*wfb9)#dvysx=p1ne)h$3v8q(p&*xo@nxx_q&!1!u-im@_d=*
 DEBUG = True
 
 # ADD HEROKU APP URL HERE
-ALLOWED_HOSTS = ['localhost','127.0.0.1']
+ALLOWED_HOSTS = ['localhost','127.0.0.1', 'cs-3240-a03-04435f33f31b.herokuapp.com']
 
 
 # Application definition
