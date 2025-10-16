@@ -6,14 +6,14 @@
      <title>Document</title>
 </head>
 <body>
-     <header>
-          <img src="{% static 'marketplace/images/Marketplace_Logo.png' %}">
+     <header class="title">
+          <img src="{% static 'marketplace/images/Marketplace_Logo.png' %}" class="logo">
           <h1>UVA Sustainability Secondhand Store</h1>
      </header>    
 
-     <div>
+     <div class="layout">
           <aside>
-               <ul>
+               <ul class="navbar">
                     <li>View Users</li>
                     <li>View Listings</li>
                     <li>View Chats</li>
@@ -23,7 +23,7 @@
           </aside>
      </div>
 
-     <main>
+     <main class="content">
           {% block main}
           {% endblock main}
      </main>
