@@ -12,4 +12,4 @@ class MarketplaceConfig(AppConfig):
     
 def create_user_roles(sender, **kwargs):
     Group.objects.get_or_create(name='Regular_User')
-    Group.objects.get_or_create(name='Admin')
+    Group.objects.get_or_create(name='Moderator')
