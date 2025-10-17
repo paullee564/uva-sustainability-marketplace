@@ -11,3 +11,6 @@ django-heroku
 
 # django-allauth is needed for authentication
 django-allauth
+requests
+PyJWT
+cryptography
