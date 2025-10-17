@@ -30,3 +30,13 @@ def post_login(request):
         return redirect('user_home')
     except NoReverseMatch:
         return redirect('home')
+
+@login_required
+def user_home(request):
+    """User's home page"""
+    return render(request, 'marketplace/user_home.html')
+
+@login_required
+def moderator_home(request):
+    """Moderator's home page"""
+    return render(request, 'marketplace/moderator_home.html')
