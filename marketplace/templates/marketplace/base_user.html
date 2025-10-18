@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Home | UVA Sustainability Marketplace</title>
     <link
       rel="stylesheet"
       href="{% static 'marketplace/css/style.css' %}?{% now 'U' %}"
@@ -19,12 +19,12 @@
     <div class="layout">
       <aside>
         <ul class="navbar">
-          <li>My Profile</li>
+          <li><a href="{% url 'explore' %}">My Profile</a></li>
           <li>My Listings</li>
           <li>Bookmarked</li>
           <li>Chat</li>
           <li>Tasks</li>
-          <li>Home</li>
+          <li><a href="{% url 'user_home' %}">Home</a></li>
         </ul>
       </aside>
     </div>
