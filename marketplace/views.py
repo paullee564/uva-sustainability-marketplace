@@ -40,3 +40,8 @@ def user_home(request):
 def moderator_home(request):
     """Moderator's home page"""
     return render(request, 'marketplace/moderator_home.html')
+
+@login_required
+def user_profile(request):
+    """Current User profile page"""
+    return render(request, 'marketplace/user_profile.html')
