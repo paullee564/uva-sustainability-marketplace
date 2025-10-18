@@ -20,7 +20,7 @@
     <div class="layout">
       <aside>
         <ul class="navbar">
-          <li><a href="{% url 'explore' %}">My Profile</a></li>
+          <li><a href="{% url 'user_profile' %}">My Profile</a></li>
           <li>My Listings</li>
           <li>Bookmarked</li>
           <li>Chat</li>
@@ -31,9 +31,7 @@
     </div>
 
     <main class="content">
-      <div class="content-wrapper">
-        {% block content %}{% endblock %}
-      </div>
+      <div class="content-wrapper">{% block content %}{% endblock %}</div>
     </main>
   </body>
 </html>
