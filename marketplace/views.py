@@ -2,6 +2,10 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 
+# Create your views here.
+
+def test_template(request):
+    return render(request, "marketplace/base_user.html")
 
 def home(request):
     """Homepage"""
