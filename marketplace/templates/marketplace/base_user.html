@@ -9,6 +9,7 @@
       rel="stylesheet"
       href="{% static 'marketplace/css/style.css' %}?{% now 'U' %}"
     />
+    {% block extra_css %}{% endblock %}
   </head>
   <body>
     <header class="title">
@@ -29,6 +30,10 @@
       </aside>
     </div>
 
-    <main class="content">{% block content %} {% endblock %}</main>
+    <main class="content">
+      <div class="content-wrapper">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
   </body>
 </html>
