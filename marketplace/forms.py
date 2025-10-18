@@ -7,12 +7,18 @@ class ListingForm(forms.ModelForm):
         model = Listing
         fields = ['title', 'description', 'category', 'image']
 
+class CustomUserEditForm(forms.ModelForm):
+    class Meta:
+        model = CustomUser
+        fields = ["image", "username", "first_name", "last_name"]
+
+# These are for CustomUser setup
 class CustomUserCreationForm(AdminUserCreationForm):
     class Meta:
         model = CustomUser
-        fields = ["username", "first_name", "last_name", "email", "image"]
+        fields = ["username", "first_name", "last_name", "image"]
 
 class CustomUserChangeForm(UserChangeForm):
     class Meta:
         model = CustomUser
-        fields = ["username", "first_name", "last_name", "email", "image"]
+        fields = ["username", "first_name", "last_name", "image"]
