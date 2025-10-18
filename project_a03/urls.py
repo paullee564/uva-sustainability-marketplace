@@ -20,10 +20,6 @@ from django.urls import path, include
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-<<<<<<< HEAD
     path('', include('marketplace.urls')),
-=======
-    path('', include("marketplace.urls")),
     path('accounts/', include('allauth.urls')),
->>>>>>> a342d417ca5aaacdf8c1f1f59b2f4ce557ed6876
 ]
