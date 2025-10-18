@@ -4,9 +4,6 @@ from django.urls import NoReverseMatch
 
 # Create your views here.
 
-def test_template(request):
-    return render(request, "marketplace/base_user.html")
-
 def home(request):
     """Homepage"""
     return render(request, 'marketplace/home.html')

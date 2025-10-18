@@ -3,11 +3,11 @@
 <head>
      <meta charset="UTF-8">
      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <title>Document</title>
+     <title>Home | UVA Sustainability Marketplace (Admin)</title>
 </head>
 <body>
      <header class="title">
-          <img src="{% static 'marketplace/images/Marketplace_Logo.png' %}" class="logo">
+          <img src="{% static 'marketplace/images/Marketplace_Logo.png' %}?{% now 'U' %}" class="logo">
           <h1>UVA Sustainability Secondhand Store</h1>
      </header>    
 
@@ -18,7 +18,7 @@
                     <li>View Listings</li>
                     <li>View Chats</li>
                     <li>Report History</li>
-                    <li>Home</li>
+                    <li><a href="{% url 'moderator_home' %}"></a>Home</li>
                </ul>
           </aside>
      </div>
