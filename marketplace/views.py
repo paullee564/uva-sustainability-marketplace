@@ -45,7 +45,12 @@ def moderator_home(request):
     """Moderator's home page"""
     return render(request, 'marketplace/moderator_home.html')
 
-@login_required
+#TODO:@login_required
 def user_profile(request):
     """Current User profile page"""
-    return render(request, 'marketplace/user_profile.html')
+    first_name = request.user.first_name 
+    last_name = request.user.last_name
+    email = request.user.email
+    return render(request, 'marketplace/user_profile.html', {'first_name':first_name,
+                                                             'last_name':last_name,
+                                                             'email':email})

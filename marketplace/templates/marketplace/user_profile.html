@@ -1,5 +1,10 @@
-{% block content %}
+{% extends 'marketplace/base_user.html' %} {% block content %}
 <section class="profile">
   <h2>My Profile</h2>
+  <body>
+    <p><b>First Name: </b> {{first_name}}</p>
+    <p><b>Last Name: </b> {{last_name}}</p>
+    <p><b>Email: </b> {{email}}</p>
+  </body>
 </section>
 {% endblock %}
