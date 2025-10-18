@@ -44,16 +44,6 @@ def moderator_home(request):
     return render(request, 'marketplace/moderator_home.html')
 
 @login_required
-def user_profile(request):
-    """Current User profile page"""
-    first_name = request.user.first_name 
-    last_name = request.user.last_name
-    email = request.user.email
-    return render(request, 'marketplace/user_profile.html', {'first_name':first_name,
-                                                             'last_name':last_name,
-                                                             'email':email})
-
-@login_required
 def add_listing(request):
     if request.method == 'POST':
         form = ListingForm(request.POST, request.FILES)
@@ -65,3 +55,11 @@ def add_listing(request):
     else:
         form = ListingForm()
     return render(request, 'marketplace/add_listing.html', {'form': form})
+
+@login_required
+def user_profile(request):
+    context = {'username':request.user.username,
+                'first_name':request.user.first_name,
+                'last_name':request.user.last_name,
+                'email':request.user.email}
+    return render(request, 'marketplace/user_profile.html', context)
