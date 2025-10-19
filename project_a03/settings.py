@@ -31,6 +31,7 @@ DEBUG = True
 # ADD HEROKU APP URL HERE
 ALLOWED_HOSTS = ['localhost','127.0.0.1', 'cs-3240-a03-04435f33f31b.herokuapp.com']
 
+AUTH_USER_MODEL = "marketplace.CustomUser" 
 
 # Application definition
 
@@ -46,7 +47,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
-    "allauth.socialaccount.providers.google"
+    "allauth.socialaccount.providers.google",
 ]
 
 MIDDLEWARE = [
@@ -141,6 +142,10 @@ SITE_ID = 1
 LOGIN_REDIRECT_URL = '/post-login/'
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
+        'SCOPE': [
+            'profile',
+            'email',
+        ],
         'APP': {
             'client_id': os.getenv('GOOGLE_CLIENT_ID'),
             'secret': os.getenv('GOOGLE_CLIENT_SECRET'),

@@ -3,7 +3,7 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from .models import Listing
-from .forms import ListingForm
+from .forms import ListingForm, CustomUserEditForm
 
 
 def home(request):
@@ -55,3 +55,25 @@ def add_listing(request):
     else:
         form = ListingForm()
     return render(request, 'marketplace/add_listing.html', {'form': form})
+
+@login_required
+def user_profile(request):
+    if request.method == 'POST':
+        form = CustomUserEditForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+    else:
+        form = CustomUserEditForm()
+    form = CustomUserEditForm(initial={
+        'username':request.user.username,
+        'first_name':request.user.first_name,
+        'last_name':request.user.last_name,
+    })
+    
+    context = {
+        'form':form,
+        'email':request.user.email,
+        'image':request.user.image,
+    }
+    
+    return render(request, 'marketplace/user_profile.html', context)
