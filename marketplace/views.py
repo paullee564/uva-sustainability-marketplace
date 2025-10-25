@@ -77,3 +77,13 @@ def user_profile(request):
     }
     
     return render(request, 'marketplace/user_profile.html', context)
+
+@login_required
+def my_listings(request):
+    user_listings = Listing.objects.filter(owner=request.user)
+
+    context = {
+        'listings': user_listings
+    }
+
+    return render(request, 'marketplace/my_listings.html', context)
