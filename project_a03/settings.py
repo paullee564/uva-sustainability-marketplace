@@ -33,6 +33,8 @@ ALLOWED_HOSTS = ['localhost','127.0.0.1', 'cs-3240-a03-04435f33f31b.herokuapp.co
 
 AUTH_USER_MODEL = "marketplace.CustomUser" 
 
+ASGI_APPLICATION = 'project_a03.asgi.application'
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -41,6 +43,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    "daphne",
     "django.contrib.staticfiles",
     "marketplace",
     "django.contrib.sites",

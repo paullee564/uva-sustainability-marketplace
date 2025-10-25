@@ -8,3 +8,4 @@ PyJWT
 cryptography
 python-dotenv
 Pillow
+daphne
