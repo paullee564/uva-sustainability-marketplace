@@ -80,7 +80,16 @@ def user_profile(request):
 
 @login_required
 def my_listings(request):
-    user_listings = Listing.objects.filter(owner=request.user).order_by('-created_at')
+    query = request.GET.get('q', '')
+    if query:
+        user_listings = Listing.objects.filter(
+        (Q(title__icontains=query) | Q(description__icontains=query)),
+        owner=request.user
+    ).order_by('-created_at')
+    else:
+        user_listings = Listing.objects.filter(
+        owner=request.user
+    ).order_by('-created_at')
 
     context = {
         'listings': user_listings
@@ -90,7 +99,14 @@ def my_listings(request):
 
 @login_required
 def mod_listings(request):
-    moderator_listings = Listing.objects.all().order_by('-created_at')
+    query = request.GET.get('q', '')
+
+    if query:
+        moderator_listings = Listing.objects.filter(
+        (Q(title__icontains=query) | Q(description__icontains=query))
+    ).order_by('-created_at')
+    else:
+        moderator_listings = Listing.objects.all().order_by('-created_at')
 
     context = {
         'listings': moderator_listings

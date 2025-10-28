@@ -8,6 +8,11 @@
 {% block content %}
 <h2>All Listings</h2> 
 
+<form method="GET" class="search-form">
+  <input type="text" name="q" placeholder="Search listings..." value="{{ query }}">
+  <button type="submit">Search</button>
+</form>
+
 <div class="listings">
   {% for listing in listings %}
     <div class="listing-card">
@@ -22,7 +27,7 @@
       {% endif %}
     </div>
   {% empty %}
-    <p>There is no listings created.</p>
+    <p>There is no listings created or there is no matched listing based on your search.</p>
   {% endfor %}
 </div>
 {% endblock %}
