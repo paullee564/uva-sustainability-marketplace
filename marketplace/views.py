@@ -57,6 +57,13 @@ def add_listing(request):
     return render(request, 'marketplace/add_listing.html', {'form': form})
 
 @login_required
+def listing_detail(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    context = {'listing': listing}
+    return render(request, 'marketplace/listing_detail.html', context)
+
+
+@login_required
 def user_profile(request):
     if request.method == 'POST':
         form = CustomUserEditForm(request.POST, request.FILES, instance=request.user)
