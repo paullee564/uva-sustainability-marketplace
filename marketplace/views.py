@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
@@ -55,6 +55,13 @@ def add_listing(request):
     else:
         form = ListingForm()
     return render(request, 'marketplace/add_listing.html', {'form': form})
+
+@login_required
+def listing_detail(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    context = {'listing': listing}
+    return render(request, 'marketplace/listing_detail.html', context)
+
 
 @login_required
 def user_profile(request):

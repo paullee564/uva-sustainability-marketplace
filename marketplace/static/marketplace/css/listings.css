@@ -126,3 +126,36 @@
 .btn.add-listing-btn:hover {
   background-color: black;
 }
+
+/* for listing_detail.html **** */
+
+/* Container for the detail page */
+.listing-detail {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 20px;
+}
+
+/* Image on the detail page */
+.listing-detail .listing-image {
+  max-width: 300px;       /* hard cap so really big images don’t overflow */
+  width: 100%;            /* scales down for smaller screens */
+  height: auto !important; 
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto 20px auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Responsive for mobile */
+@media (max-width: 600px) {
+  .listing-detail {
+    padding: 10px;
+  }
+
+  .listing-detail .listing-image {
+    max-width: 90%;
+  }
+}
