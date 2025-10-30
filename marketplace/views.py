@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
@@ -113,3 +113,22 @@ def mod_listings(request):
     }
 
     return render(request, 'marketplace/moderator_listings.html', context)
+
+@login_required
+def edit_listing(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id, owner=request.user)
+
+    if request.method == 'POST':
+        form = ListingForm(request.POST, request.FILES, instance=listing)
+        if form.is_valid():
+            form.save()
+            return redirect('my_listings')
+    else:
+        form = ListingForm(instance=listing)
+
+    context = {
+        'form': form
+    }
+
+    return render(request, 'marketplace/edit_listing.html', context)
+

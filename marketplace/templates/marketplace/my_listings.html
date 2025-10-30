@@ -25,6 +25,7 @@
       {% if listing.price %}
         <p><strong>Price:</strong> ${{ listing.price }}</p>
       {% endif %}
+      <a href="{% url 'edit_listing' listing.id %}" class="edit-button">Edit</a>
     </div>
   {% empty %}
     <p>You have not created any listings or there is no matched listing based on your search.</p>
