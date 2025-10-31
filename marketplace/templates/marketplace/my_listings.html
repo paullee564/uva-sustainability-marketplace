@@ -17,14 +17,17 @@
   {% for listing in listings %}
     <div class="listing-card">
       {% if listing.image %}
-        <img src="{{ listing.image.url }}" alt="{{ listing.title }}">
+        <a href="{% url 'listing_detail' listing.id %}">
+          <img src="{{ listing.image.url }}" alt="{{ listing.title }}">
+        </a>
       {% endif %}
-      <h3>{{ listing.title }}</h3>
+      <h3>
+        <a href="{% url 'listing_detail' listing.id %}">{{ listing.title }}</a>
+      </h3>
       <p>{{ listing.description|truncatewords:20 }}</p>
       <p><strong>Category:</strong> {{ listing.get_category_display }}</p>
-      {% if listing.price %}
-        <p><strong>Price:</strong> ${{ listing.price }}</p>
-      {% endif %}
+      <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
+      <p><strong>Owner:</strong> {{ listing.owner.username }}</p>
       <a href="{% url 'edit_listing' listing.id %}" class="edit-button">Edit</a>
     </div>
   {% empty %}

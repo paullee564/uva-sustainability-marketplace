@@ -123,18 +123,24 @@ def mod_listings(request):
 
 @login_required
 def edit_listing(request, listing_id):
-    listing = get_object_or_404(Listing, id=listing_id, owner=request.user)
+    listing = get_object_or_404(Listing, id=listing_id)
+
+    is_moderator = request.user.groups.filter(name="moderator").exists()
+
+    if not is_moderator and listing.owner != request.user:
+        return redirect("user_home")
 
     if request.method == 'POST':
         form = ListingForm(request.POST, request.FILES, instance=listing)
         if form.is_valid():
             form.save()
-            return redirect('my_listings')
+            return redirect('my_listings') if not is_moderator else redirect("moderator_listings")
     else:
         form = ListingForm(instance=listing)
 
     context = {
-        'form': form
+        'form': form,
+        'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html'
     }
 
     return render(request, 'marketplace/edit_listing.html', context)
