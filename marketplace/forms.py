@@ -5,7 +5,7 @@ from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 class ListingForm(forms.ModelForm):
     class Meta:
         model = Listing
-        fields = ['title', 'description', 'category', 'image']
+        fields = ['title', 'description', 'category','condition', 'image']
 
 class CustomUserEditForm(forms.ModelForm):
     class Meta:

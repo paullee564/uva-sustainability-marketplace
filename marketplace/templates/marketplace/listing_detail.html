@@ -1,0 +1,30 @@
+{% extends 'marketplace/base_user.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'marketplace/css/listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="listing-detail">
+    {% if listing.image %}
+    <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="listing-image">
+  {% else %}
+    <div class="listing-image placeholder">
+      No Image Found
+    </div>
+  {% endif %}
+
+  <h2>{{ listing.title }}</h2>
+  <p>{{ listing.description }}</p>
+
+  <p><strong>Category:</strong> {{ listing.get_category_display }}</p>
+  <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
+  <p><strong>Last Updated:</strong> {{ listing.last_updated|date:"M d, Y H:i" }}</p>
+  <p><strong>Owner:</strong>
+    <a href="{% url 'user_profile' %}?user={{ listing.owner.id }}">{{ listing.owner.username }}</a>
+  </p>
+
+  <a href="#" class="btn">Request Item</a>  <!-- link to chat later -->
+</div>
+{% endblock %}
