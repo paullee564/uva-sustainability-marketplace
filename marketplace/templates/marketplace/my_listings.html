@@ -13,9 +13,12 @@
   <button type="submit">Search</button>
 </form>
 
+<form method="POST" action="{% url 'delete_selected' %}">
+  {% csrf_token %}
 <div class="listings">
   {% for listing in listings %}
     <div class="listing-card">
+      <input type="checkbox" name="selected_listings" value="{{ listing.id }}">
       {% if listing.image %}
         <a href="{% url 'listing_detail' listing.id %}">
           <img src="{{ listing.image.url }}" alt="{{ listing.title }}">
@@ -35,4 +38,6 @@
     <p>You have not created any listings or there is no matched listing based on your search.</p>
   {% endfor %}
 </div>
+<button type="submit" class="delete-selected-button">Delete Selected</button>
+</form>
 {% endblock %}

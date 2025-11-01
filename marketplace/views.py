@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
+from django.http import HttpResponseForbidden
 from .models import Listing
 from .forms import ListingForm, CustomUserEditForm
 
@@ -168,3 +169,29 @@ def delete_listing(request, listing_id):
     }
         
     return render(request, 'marketplace/delete_confirmation.html', context)
+
+@login_required
+def delete_selected(request):
+    if request.method == "POST":
+
+        selected_ids = request.POST.getlist('selected_listings')
+        listings = Listing.objects.filter(id__in=selected_ids)
+
+        if not listings:
+            return redirect("user_home")
+
+        is_moderator = request.user.groups.filter(name="moderator").exists()
+
+        if 'confirm' not in request.POST:
+            return render(request, 'marketplace/delete_selected_confirm.html', {'listings': listings, 'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html', })
+
+        for listing in listings:
+            if is_moderator or listing.owner == request.user:
+                listing.delete()
+        
+        if is_moderator:
+            return redirect('moderator_listings')
+        else:
+            return redirect('my_listings')
+        
+    return HttpResponseForbidden("Invalid request")
