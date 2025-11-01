@@ -42,12 +42,14 @@
       const sseData = document.getElementById("sse-data");
 
       function startSSE() {
-        eventSource = new EventSource("/stream-chat-messages/{{ chat_id }}");
+        eventSource = new EventSource(
+          "/stream-chat-messages/?chat_id={{ chat.id }}"
+        );
         eventSource.onmessage = (event) => {
           const data = JSON.parse(event.data);
           const messageHTML = `
                     <div class="message-box">
-                        <div class="message-author">${data.author__name}</div>
+                        <div class="message-author">${data.author__first_name}</div>
                         <div class="message-content">${data.content}</div>
                     </div>`;
           sseData.innerHTML += messageHTML;
@@ -68,7 +70,7 @@
         event.preventDefault();
         const formData = new FormData(event.target);
 
-        const endpointUrl = "/create-message/{{ chat_id }}/";
+        const endpointUrl = "/create-message/?chat_id={{ chat.id }}";
         fetch(endpointUrl, {
           method: "post",
           body: formData,

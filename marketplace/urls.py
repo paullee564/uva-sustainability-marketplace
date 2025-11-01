@@ -17,7 +17,7 @@ urlpatterns = [
     path('listing/delete-selected', views.delete_selected, name='delete_selected'),
 
     # Messaging
-    path('chat/<uuid:chat_id>/', views.chat, name='chat'),
+    path('chat/<int:chat_id>/', views.chat, name='chat'),
     path('create-chat/', views.create_chat, name='create_chat'),
     path('create-message/', views.create_message, name='create_message'),
     path('stream-chat-messages/', views.stream_chat_messages, name='stream_chat_messages'),

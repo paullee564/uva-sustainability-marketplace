@@ -4,13 +4,11 @@ from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm
-from datetime import datetime
 import asyncio
 from typing import AsyncGenerator
 from django.http import HttpRequest, StreamingHttpResponse, HttpResponse, HttpResponseForbidden
 import json
-import random
-
+from asgiref.sync import sync_to_async
 
 def home(request):
     return render(request, 'marketplace/home.html')
@@ -212,7 +210,6 @@ def chat(request, chat_id):
 @login_required
 def create_chat(request):
     user_id = request.GET.get("user")
-    print(user_id)
     user = CustomUser.objects.get(id=user_id)
 
     new_chat = Chat.objects.create()
@@ -222,17 +219,23 @@ def create_chat(request):
     return redirect(f'/chat/{new_chat.id}/')
 
 @login_required
-def create_message(request: HttpRequest, chat_id: int) -> HttpResponse:
+def create_message(request: HttpRequest) -> HttpResponse:
     content = request.POST.get("content")
- 
+    chat_id = request.GET.get("chat_id")
+    print(chat_id)
+    chat = Chat.objects.get(id=chat_id)
+
     if content:
-        Message.objects.create(author=request.user, content=content, chat_id=chat_id)
+        Message.objects.create(author=request.user, content=content, chat=chat)
         return HttpResponse(status=201)
     else:
         return HttpResponse(status=200)
 
 @login_required  
-async def stream_chat_messages(request: HttpRequest, chat_id: int) -> StreamingHttpResponse:
+async def stream_chat_messages(request: HttpRequest) -> StreamingHttpResponse:
+    chat_id = request.GET.get("chat_id")
+    #print(chat_id)
+    chat = await sync_to_async(Chat.objects.get)(id=chat_id)
     """
     Streams chat messages to the client as we create messages.
     """
@@ -248,8 +251,8 @@ async def stream_chat_messages(request: HttpRequest, chat_id: int) -> StreamingH
  
         # Continuously check for new messages
         while True:
-            new_messages = Message.objects.filter(chat_id=chat_id).filter(id__gt=last_id).order_by('created_at').values(
-                'id', 'author__name', 'content'
+            new_messages = Message.objects.filter(chat=chat).filter(id__gt=last_id).order_by('created_at').values(
+                'id', 'author__first_name', 'content'
             )
             async for message in new_messages:
                 yield f"data: {json.dumps(message)}\n\n"
@@ -257,14 +260,14 @@ async def stream_chat_messages(request: HttpRequest, chat_id: int) -> StreamingH
             await asyncio.sleep(0.1)  # Adjust sleep time as needed to reduce db queries.
  
     async def get_existing_messages() -> AsyncGenerator:
-        messages = Message.objects.filter(chat_id=chat_id).order_by('created_at').values(
-            'id', 'author__name', 'content'
+        messages = Message.objects.filter(chat=chat[0]).order_by('created_at').values(
+            'id', 'author__first_name', 'content'
         )
         async for message in messages:
             yield f"data: {json.dumps(message)}\n\n"
  
     async def get_last_message_id() -> int:
-        last_message = await Message.objects.all().alast()
+        last_message = await Message.objects.filter(chat=chat).alast()
         return last_message.id if last_message else 0
  
     return StreamingHttpResponse(event_stream(), content_type='text/event-stream')

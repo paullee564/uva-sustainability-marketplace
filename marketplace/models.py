@@ -1,6 +1,5 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-import uuid
 
 class CustomUser(AbstractUser):
     image = models.ImageField(upload_to='profile/', blank=True, null=True)
@@ -44,7 +43,6 @@ class Listing(models.Model):
         return self.title
 
 class Chat(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
