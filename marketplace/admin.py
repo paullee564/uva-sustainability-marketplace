@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import Listing, CustomUser, Chat, Message, UserChats
+from .models import Listing, CustomUser, Chat, Message, UserChat
 from .forms import CustomUserCreationForm, CustomUserChangeForm
 
 class CustomUserAdmin(UserAdmin):
@@ -13,4 +13,4 @@ admin.site.register(Listing)
 admin.site.register(CustomUser, CustomUserAdmin)
 admin.site.register(Chat)
 admin.site.register(Message)
-admin.site.register(UserChats)
+admin.site.register(UserChat)

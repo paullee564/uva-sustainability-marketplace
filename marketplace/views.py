@@ -2,9 +2,14 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
-from django.http import HttpResponseForbidden
-from .models import Listing
+from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm
+from datetime import datetime
+import asyncio
+from typing import AsyncGenerator
+from django.http import HttpRequest, StreamingHttpResponse, HttpResponse, HttpResponseForbidden
+import json
+import random
 
 
 def home(request):
@@ -195,3 +200,71 @@ def delete_selected(request):
             return redirect('my_listings')
         
     return HttpResponseForbidden("Invalid request")
+
+# Direct Messaging
+# Adapted from Tom Dekan (https://tomdekan.com/articles/instant-messenger)
+
+@login_required  
+def chat(request, chat_id):
+    chat = Chat.objects.get(id=chat_id)
+    return render(request, 'marketplace/chat.html', {'chat': chat})
+
+@login_required
+def create_chat(request):
+    user_id = request.GET.get("user")
+    print(user_id)
+    user = CustomUser.objects.get(id=user_id)
+
+    new_chat = Chat.objects.create()
+    UserChat.objects.create(user = user, chat = new_chat)
+    UserChat.objects.create(user = request.user, chat = new_chat)
+
+    return redirect(f'/chat/{new_chat.id}/')
+
+@login_required
+def create_message(request: HttpRequest, chat_id: int) -> HttpResponse:
+    content = request.POST.get("content")
+ 
+    if content:
+        Message.objects.create(author=request.user, content=content, chat_id=chat_id)
+        return HttpResponse(status=201)
+    else:
+        return HttpResponse(status=200)
+
+@login_required  
+async def stream_chat_messages(request: HttpRequest, chat_id: int) -> StreamingHttpResponse:
+    """
+    Streams chat messages to the client as we create messages.
+    """
+    async def event_stream():
+        """
+        We use this function to send a continuous stream of data
+        to the connected clients.
+        """
+        async for message in get_existing_messages():
+            yield message
+ 
+        last_id = await get_last_message_id()
+ 
+        # Continuously check for new messages
+        while True:
+            new_messages = Message.objects.filter(chat_id=chat_id).filter(id__gt=last_id).order_by('created_at').values(
+                'id', 'author__name', 'content'
+            )
+            async for message in new_messages:
+                yield f"data: {json.dumps(message)}\n\n"
+                last_id = message['id']
+            await asyncio.sleep(0.1)  # Adjust sleep time as needed to reduce db queries.
+ 
+    async def get_existing_messages() -> AsyncGenerator:
+        messages = Message.objects.filter(chat_id=chat_id).order_by('created_at').values(
+            'id', 'author__name', 'content'
+        )
+        async for message in messages:
+            yield f"data: {json.dumps(message)}\n\n"
+ 
+    async def get_last_message_id() -> int:
+        last_message = await Message.objects.all().alast()
+        return last_message.id if last_message else 0
+ 
+    return StreamingHttpResponse(event_stream(), content_type='text/event-stream')

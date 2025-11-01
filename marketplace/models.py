@@ -48,20 +48,20 @@ class Chat(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.id
+        return f"{self.id}"
     
 class Message(models.Model):
     author = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
-    chat_id = models.ForeignKey(Chat, on_delete=models.CASCADE)
+    chat = models.ForeignKey('Chat', on_delete=models.CASCADE)
 
     def __str__(self):
-        return f"{self.chat_id}-{self.author}-{self.created_at}"
+        return f"{self.chat}-{self.author}-{self.created_at}"
     
-class UserChats(models.Model):
-    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
-    chat_id = models.ForeignKey(Chat, on_delete=models.CASCADE)
+class UserChat(models.Model):
+    user = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
+    chat = models.ForeignKey('Chat', on_delete=models.CASCADE)
 
     def __str__(self):
-        return f"{self.chat_id}-{self.user}"
+        return f"{self.chat}-{self.user}"

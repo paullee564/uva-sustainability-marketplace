@@ -25,6 +25,6 @@
     <a href="{% url 'user_profile' %}?user={{ listing.owner.id }}">{{ listing.owner.username }}</a>
   </p>
 
-  <a href="#" class="btn">Request Item</a>  <!-- link to chat later -->
+  <a href="{% url 'create_chat' %}?user={{ listing.owner.id }}" class="btn">Request Item</a>
 </div>
 {% endblock %}
