@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile_user.username }}'s Profile</title>
+
+    <link rel="stylesheet" href="{% static 'marketplace/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'marketplace/css/profile.css' %}"> 
+    <link rel="stylesheet" href="{% static 'marketplace/css/user_public_profile.css' %}"> 
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'user_home' %}" class="back-link">← Back to Listings</a>
+        
+        <div class="profile-header">
+            {% if profile_user.image %}
+                <img src="{{ profile_user.image.url }}" alt="{{ profile_user.username }}" class="profile-image">
+            {% else %}
+                <div class="profile-image" style="background: #17a2b8; color: white; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: bold;">
+                    {{ profile_user.username|slice:":1"|upper }}
+                </div>
+            {% endif %}
+            
+            <div class="profile-info">
+                <h1>{{ profile_user.first_name }} {{ profile_user.last_name }}</h1>
+                <p><strong>Username:</strong> {{ profile_user.username }}</p>
+                {% if is_own_profile %}
+                    <p><strong>Email:</strong> {{ profile_user.email }}</p>
+                    <a href="{% url 'user_profile' %}" style="color: #17a2b8; text-decoration: none; margin-top: 10px; display: inline-block;">Edit Profile →</a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <h2 class="section-title">{{ profile_user.username }}'s Listings ({{ listings.count }})</h2>
+        
+        {% if listings %}
+            <div class="listings-grid">
+                {% for listing in listings %}
+                    <div class="listing-card">
+                        {% if listing.image %}
+                            <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="listing-image">
+                        {% else %}
+                            <div class="listing-image">No Image</div>
+                        {% endif %}
+                        
+                        <div class="listing-content">
+                            <div class="listing-title">
+                                <a href="{% url 'listing_detail' listing.id %}">{{ listing.title }}</a>
+                            </div>
+                            <p class="listing-info"><strong>Category:</strong> {{ listing.category }}</p>
+                            <p class="listing-info"><strong>Condition:</strong> {{ listing.condition }}</p>
+                            {% if listing.created_at %}
+                                <p class="listing-info" style="color: #999; font-size: 12px; margin-top: 10px;">
+                                    Posted {{ listing.created_at|timesince }} ago
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-listings">
+                <p>{{ profile_user.username }} hasn't posted any listings yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
