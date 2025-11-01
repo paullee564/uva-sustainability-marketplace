@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
+from django.http import HttpResponseForbidden
 from .models import Listing
 from .forms import ListingForm, CustomUserEditForm
 
@@ -84,3 +85,113 @@ def user_profile(request):
     }
     
     return render(request, 'marketplace/user_profile.html', context)
+
+@login_required
+def my_listings(request):
+    query = request.GET.get('q', '')
+    if query:
+        user_listings = Listing.objects.filter(
+        (Q(title__icontains=query) | Q(description__icontains=query)),
+        owner=request.user
+    ).order_by('-created_at')
+    else:
+        user_listings = Listing.objects.filter(
+        owner=request.user
+    ).order_by('-created_at')
+
+    context = {
+        'listings': user_listings
+    }
+
+    return render(request, 'marketplace/my_listings.html', context)
+
+@login_required
+def mod_listings(request):
+    query = request.GET.get('q', '')
+
+    if query:
+        moderator_listings = Listing.objects.filter(
+        (Q(title__icontains=query) | Q(description__icontains=query))
+    ).order_by('-created_at')
+    else:
+        moderator_listings = Listing.objects.all().order_by('-created_at')
+
+    context = {
+        'listings': moderator_listings
+    }
+
+    return render(request, 'marketplace/moderator_listings.html', context)
+
+@login_required
+def edit_listing(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+
+    is_moderator = request.user.groups.filter(name="moderator").exists()
+
+    if not is_moderator and listing.owner != request.user:
+        return redirect("user_home")
+
+    if request.method == 'POST':
+        form = ListingForm(request.POST, request.FILES, instance=listing)
+        if form.is_valid():
+            form.save()
+            return redirect('my_listings') if not is_moderator else redirect("moderator_listings")
+    else:
+        form = ListingForm(instance=listing)
+
+    context = {
+        'form': form,
+        'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html'
+    }
+
+    return render(request, 'marketplace/edit_listing.html', context)
+
+@login_required
+def delete_listing(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+
+    is_moderator = request.user.groups.filter(name="moderator").exists()
+
+    if not is_moderator and listing.owner != request.user:
+        return redirect("user_home")
+    
+    if request.method == 'POST':
+        listing.delete()
+
+        if is_moderator:
+            return redirect('moderator_listings')
+        else:
+            return redirect('my_listings')
+    
+    context = {
+        'listing': listing,
+        'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html'
+    }
+        
+    return render(request, 'marketplace/delete_confirmation.html', context)
+
+@login_required
+def delete_selected(request):
+    if request.method == "POST":
+
+        selected_ids = request.POST.getlist('selected_listings')
+        listings = Listing.objects.filter(id__in=selected_ids)
+
+        if not listings:
+            return redirect("user_home")
+
+        is_moderator = request.user.groups.filter(name="moderator").exists()
+
+        if 'confirm' not in request.POST:
+            return render(request, 'marketplace/delete_selected_confirm.html', {'listings': listings, 'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html', })
+
+        for listing in listings:
+            if is_moderator or listing.owner == request.user:
+                listing.delete()
+        
+        if is_moderator:
+            return redirect('moderator_listings')
+        else:
+            return redirect('my_listings')
+        
+    return HttpResponseForbidden("Invalid request")

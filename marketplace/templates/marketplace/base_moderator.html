@@ -4,11 +4,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home | UVA Sustainability Marketplace (Admin)</title>
     <link
       rel="stylesheet"
       href="{% static 'marketplace/css/style.css' %}?{% now 'U' %}"
     />
-    <title>Home | UVA Sustainability Marketplace (Admin)</title>
+    {% block extra_css %}{% endblock %}
   </head>
   <body>
     <header class="title">
@@ -20,7 +21,7 @@
           <aside>
                <ul class="navbar">
                     <li>View Users</li>
-                    <li>View Listings</li>
+                    <li><a href="{% url 'moderator_listings' %}">View Listings</a></li>
                     <li>View Chats</li>
                     <li>Report History</li>
                     <li><a href="{% url 'moderator_home' %}">Home</a></li>
@@ -28,6 +29,8 @@
           </aside>
      </div>
 
-    <main class="content">{% block content %} {% endblock %}</main>
+    <main class="content">
+      <div class="content-wrapper">{% block content %}{% endblock %}</div>
+    </main>
   </body>
 </html>
