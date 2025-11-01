@@ -145,3 +145,26 @@ def edit_listing(request, listing_id):
 
     return render(request, 'marketplace/edit_listing.html', context)
 
+@login_required
+def delete_listing(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+
+    is_moderator = request.user.groups.filter(name="moderator").exists()
+
+    if not is_moderator and listing.owner != request.user:
+        return redirect("user_home")
+    
+    if request.method == 'POST':
+        listing.delete()
+
+        if is_moderator:
+            return redirect('moderator_listings')
+        else:
+            return redirect('my_listings')
+    
+    context = {
+        'listing': listing,
+        'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html'
+    }
+        
+    return render(request, 'marketplace/delete_confirmation.html', context)

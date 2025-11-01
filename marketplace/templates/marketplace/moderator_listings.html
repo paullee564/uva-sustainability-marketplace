@@ -29,6 +29,7 @@
       <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
       <p><strong>Owner:</strong> {{ listing.owner.username }}</p>
       <a href="{% url 'edit_listing' listing.id %}" class="edit-button">Edit</a>
+      <a href="{% url 'delete_listing' listing.id %}" class="delete-button">Delete</a>
     </div>
   {% empty %}
     <p>There is no listings created or there is no matched listing based on your search.</p>
