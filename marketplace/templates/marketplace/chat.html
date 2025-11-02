@@ -1,16 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chat</title>
-  </head>
+{% extends 'marketplace/base_user.html' %}
+{% load static %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'marketplace/css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<section>
+  <h2>Item Request for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
   <body>
-    <div class="header">
-      <h1>Welcome {{ request.session.username }}</h1>
-    </div>
-
     <div class="container">
       <div class="messages">
         <div id="sse-data"></div>
@@ -26,7 +24,7 @@
             name="content"
             @input="state = 'composing'"
             autofocus
-            placeholder="Your next message..."
+            placeholder="Type your message..."
           ></textarea>
           <button class="button">Send</button>
         </div>
@@ -92,4 +90,5 @@
       src="https://cdn.jsdelivr.net/npm/alpinejs@3.12.3/dist/cdn.min.js"
     ></script>
   </body>
-</html>
+</section>
+{% endblock %}
