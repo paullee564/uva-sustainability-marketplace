@@ -18,9 +18,9 @@
   <script>
     const textarea = document.querySelector('#chat-log');
     textarea.scrollTop = textarea.scrollHeight;
-    
+    var ws_scheme = window.location.protocol == "https:" ? "wss" : "ws";
     const chatSocket = new WebSocket(
-          'ws://'
+          ws_scheme + '://'
           + window.location.host
           + "/ws/chat/{{ chat.id }}/"
     );
