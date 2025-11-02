@@ -203,6 +203,12 @@ def delete_selected(request):
 # Adapted from Tom Dekan (https://tomdekan.com/articles/instant-messenger)
 
 @login_required  
+def my_chats(request):
+    user_chats = UserChat.objects.filter(user = request.user)
+    chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats)).order_by('-created_at')
+    return render(request, 'marketplace/my_chats.html', {'chats':chats})
+
+@login_required  
 def chat(request, chat_id):
     chat = Chat.objects.get(id=chat_id)
     return render(request, 'marketplace/chat.html', {'chat': chat})
@@ -212,7 +218,10 @@ def create_chat(request):
     user_id = request.GET.get("user")
     user = CustomUser.objects.get(id=user_id)
 
-    new_chat = Chat.objects.create()
+    listing_id = request.GET.get("listing")
+    listing = Listing.objects.get(id=listing_id)
+
+    new_chat = Chat.objects.create(listing = listing)
     UserChat.objects.create(user = user, chat = new_chat)
     UserChat.objects.create(user = request.user, chat = new_chat)
 
@@ -222,7 +231,6 @@ def create_chat(request):
 def create_message(request: HttpRequest) -> HttpResponse:
     content = request.POST.get("content")
     chat_id = request.GET.get("chat_id")
-    print(chat_id)
     chat = Chat.objects.get(id=chat_id)
 
     if content:
@@ -234,8 +242,8 @@ def create_message(request: HttpRequest) -> HttpResponse:
 @login_required  
 async def stream_chat_messages(request: HttpRequest) -> StreamingHttpResponse:
     chat_id = request.GET.get("chat_id")
-    #print(chat_id)
     chat = await sync_to_async(Chat.objects.get)(id=chat_id)
+    
     """
     Streams chat messages to the client as we create messages.
     """
@@ -260,7 +268,7 @@ async def stream_chat_messages(request: HttpRequest) -> StreamingHttpResponse:
             await asyncio.sleep(0.1)  # Adjust sleep time as needed to reduce db queries.
  
     async def get_existing_messages() -> AsyncGenerator:
-        messages = Message.objects.filter(chat=chat[0]).order_by('created_at').values(
+        messages = Message.objects.filter(chat=chat).order_by('created_at').values(
             'id', 'author__first_name', 'content'
         )
         async for message in messages:

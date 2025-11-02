@@ -15,7 +15,7 @@ class MessageForm(forms.ModelForm):
 class ChatForm(forms.ModelForm):
     class Meta:
         model = Chat
-        fields = []
+        fields = ['listing']
 
 class UserChatForm(forms.ModelForm):
     class Meta:
