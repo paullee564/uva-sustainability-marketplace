@@ -213,6 +213,12 @@ def my_chats(request):
 @login_required  
 def chat(request, chat_id):
     chat = Chat.objects.get(id=chat_id)
+
+    # Checking if user is allowed in the chat
+    allowed_user_ids = UserChat.objects.filter(chat = chat).values_list("user", flat=True)
+    if (request.user.id not in allowed_user_ids):
+        return redirect('user_home')
+
     return render(request, 'marketplace/chat.html', {'chat': chat})
 
 @login_required
