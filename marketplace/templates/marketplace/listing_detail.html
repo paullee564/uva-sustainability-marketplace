@@ -24,7 +24,12 @@
   <p><strong>Owner:</strong>
     <a href="{% url 'user_profile' %}?user={{ listing.owner.id }}">{{ listing.owner.username }}</a>
   </p>
+  <div id="request_item"></div>
 
-  <a href="{% url 'create_chat' %}?user={{ listing.owner.id }}&listing={{ listing.id }}" class="btn">Request Item</a>
+  <script>
+    if (isOwner) {
+      document.getElementById("request_item").innerHTML = <a href="{% url 'create_chat' %}?user={{ listing.owner.id }}&listing={{ listing.id }}" class="btn">Request Item</a>
+    }
+  </script>
 </div>
 {% endblock %}

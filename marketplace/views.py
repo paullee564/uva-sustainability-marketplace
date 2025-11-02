@@ -63,7 +63,7 @@ def add_listing(request):
 @login_required
 def listing_detail(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
-    context = {'listing': listing}
+    context = {'listing': listing, 'isOwner': listing.owner == request.user.id}
     return render(request, 'marketplace/listing_detail.html', context)
 
 
