@@ -219,7 +219,7 @@ def chat(request, chat_id):
     if (request.user.id not in allowed_user_ids):
         return redirect('user_home')
 
-    return render(request, 'marketplace/chat.html', {'chat': chat})
+    return render(request, 'marketplace/chat.html', {'chat': chat, 'user':request.user})
 
 @login_required
 def create_chat(request):
