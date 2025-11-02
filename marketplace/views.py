@@ -65,6 +65,7 @@ def listing_detail(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
     context = {'listing': listing, 'is_owner': listing.owner.id == request.user.id}
     print(listing.owner.id == request.user.id)
+
     return render(request, 'marketplace/listing_detail.html', context)
 
 
