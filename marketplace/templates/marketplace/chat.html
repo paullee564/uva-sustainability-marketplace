@@ -21,7 +21,7 @@
 
     chatSocket.onmessage = function(e) {
           const data = JSON.parse(e.data);
-          document.querySelector('#chat-log').value += ('{{ user.first_name }}: ' + data.message + '\n');
+          document.querySelector('#chat-log').value += (data.user_first_name + ': ' + data.message + '\n');
     };
 
     chatSocket.onclose = function(e) {
@@ -39,7 +39,8 @@
         const messageInputDom = document.querySelector('#chat-message-input');
         const message = messageInputDom.value;
         chatSocket.send(JSON.stringify({
-            'message': message
+            'message': message,
+            'user_id': '{{ user.id }}',
         }));
         messageInputDom.value = '';
     };
