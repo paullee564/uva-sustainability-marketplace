@@ -38,12 +38,12 @@ ASGI_APPLICATION = 'project_a03.asgi.application'
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
-    "daphne",
     "django.contrib.staticfiles",
     "marketplace",
     "django.contrib.sites",
@@ -204,3 +204,12 @@ else:
         "default": {"BACKEND": 'django.core.files.storage.FileSystemStorage'},
         "staticfiles": {"BACKEND": 'django.contrib.staticfiles.storage.StaticFilesStorage'},
     }
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            'hosts':[os.environ.get("REDISCLOUD_URL", "redis://localhost:6379"),("127.0.0.1", 6379)]
+        }
+    }
+}

@@ -7,88 +7,50 @@
 
 {% block content %}
 <section>
-  <h2>Item Request for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
-  <body>
-    <div class="container">
-      <div class="messages">
-        <div id="sse-data"></div>
-      </div>
+  <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
+  <!-- Load existing messages  -->
+  <textarea id="chat-log" cols="100" rows="20" readonly> {% for message in messages %}
+{{ message.author.first_name }}: {{ message.content }}{% endfor %}
+</textarea>
+  <br><input id="chat-message-input" type="text" size="100"><br>
+  <input id="chat-message-submit" type="button" value="Send">
 
-      <form
-        x-cloak
-        @submit.prevent="submit"
-        x-data="{state: 'composing', errors: {}}"
-      >
-        <div>
-          <textarea
-            name="content"
-            @input="state = 'composing'"
-            autofocus
-            placeholder="Type your message..."
-          ></textarea>
-          <button class="button">Send</button>
-        </div>
+  <script>
+    const textarea = document.querySelector('#chat-log');
+    textarea.scrollTop = textarea.scrollHeight;
+    
+    const chatSocket = new WebSocket(
+          'ws://'
+          + window.location.host
+          + "/ws/chat/{{ chat.id }}/"
+    );
 
-        <div x-show="state === 'error'">
-          <p>Error sending your message ❌</p>
-        </div>
-      </form>
-    </div>
+    chatSocket.onmessage = function(e) {
+          textarea.scrollTop = textarea.scrollHeight;
+          const data = JSON.parse(e.data);
+          textarea.value += (data.user_first_name + ': ' + data.message + '\n');
+    };
 
-    <script>
-      let eventSource;
-      const sseData = document.getElementById("sse-data");
+    chatSocket.onclose = function(e) {
+          console.error('Chat socket closed unexpectedly');
+      };
 
-      function startSSE() {
-        eventSource = new EventSource(
-          "/stream-chat-messages/?chat_id={{ chat.id }}"
-        );
-        eventSource.onmessage = (event) => {
-          const data = JSON.parse(event.data);
-          const messageHTML = `
-                    <div class="message-box">
-                        <div class="message-author">${data.author__first_name}</div>
-                        <div class="message-content">${data.content}</div>
-                    </div>`;
-          sseData.innerHTML += messageHTML;
-        };
-      }
+    document.querySelector('#chat-message-input').focus();
+    document.querySelector('#chat-message-input').onkeyup = function(e) {
+        if (e.key === 'Enter') {  // enter, return
+            document.querySelector('#chat-message-submit').click();
+        }
+    };
 
-      // On load, start SSE if the browser supports it.
-      if (typeof EventSource !== "undefined") {
-        startSSE();
-      } else {
-        sseData.innerHTML =
-          "Whoops! Your browser doesn't receive server-sent events.";
-      }
-    </script>
-
-    <script>
-      function submit(event) {
-        event.preventDefault();
-        const formData = new FormData(event.target);
-
-        const endpointUrl = "/create-message/?chat_id={{ chat.id }}";
-        fetch(endpointUrl, {
-          method: "post",
-          body: formData,
-          headers: {
-            "X-CSRFToken": "{{ csrf_token }}",
-          },
-        })
-          .then((response) => {
-            this.state = response.ok ? "success" : "error";
-            return response.json();
-          })
-          .then((data) => {
-            this.errors = data.errors || {};
-          });
-      }
-    </script>
-    <script
-      defer=""
-      src="https://cdn.jsdelivr.net/npm/alpinejs@3.12.3/dist/cdn.min.js"
-    ></script>
-  </body>
+    document.querySelector('#chat-message-submit').onclick = function(e) {
+        const messageInputDom = document.querySelector('#chat-message-input');
+        const message = messageInputDom.value;
+        chatSocket.send(JSON.stringify({
+            'message': message,
+            'user_id': '{{ user.id }}',
+        }));
+        messageInputDom.value = '';
+    };
+  </script>
 </section>
 {% endblock %}
