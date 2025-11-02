@@ -41,3 +41,26 @@ class Listing(models.Model):
 
     def __str__(self):
         return self.title
+
+class Chat(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    listing = models.ForeignKey('Listing', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.id}"
+    
+class Message(models.Model):
+    author = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    chat = models.ForeignKey('Chat', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.chat}-{self.author}-{self.created_at}"
+    
+class UserChat(models.Model):
+    user = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
+    chat = models.ForeignKey('Chat', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.chat}-{self.user}"

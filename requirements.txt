@@ -8,6 +8,7 @@ PyJWT
 cryptography
 python-dotenv
 Pillow
+daphne
 boto3==1.34.64
 botocore==1.34.64
 django-storages==1.14.3
