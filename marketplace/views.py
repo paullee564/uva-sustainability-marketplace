@@ -216,14 +216,22 @@ def chat(request, chat_id):
 
 @login_required
 def create_chat(request):
-    user_id = request.GET.get("user")
-    user = CustomUser.objects.get(id=user_id)
+    other_user_id = request.GET.get("user")
+    other_user = CustomUser.objects.get(id=other_user_id)
 
     listing_id = request.GET.get("listing")
     listing = Listing.objects.get(id=listing_id)
 
+    # Check if chat already exists
+    existing_chats = Chat.objects.filter(listing = listing_id) # Check that there are chats with this listing
+    if (existing_chats):
+        user_chat = UserChat.objects.filter(user = request.user.id, chat__in = existing_chats)
+        if (user_chat): # Check that this user has the chat
+            return redirect(f'/chat/{user_chat.first().chat.id}/')
+
+    # Chat does not already exist
     new_chat = Chat.objects.create(listing = listing)
-    UserChat.objects.create(user = user, chat = new_chat)
+    UserChat.objects.create(user = other_user, chat = new_chat)
     UserChat.objects.create(user = request.user, chat = new_chat)
 
     return redirect(f'/chat/{new_chat.id}/')
