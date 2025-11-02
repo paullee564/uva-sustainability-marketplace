@@ -218,8 +218,10 @@ def chat(request, chat_id):
     allowed_user_ids = UserChat.objects.filter(chat = chat).values_list("user", flat=True)
     if (request.user.id not in allowed_user_ids):
         return redirect('user_home')
+    
+    messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
 
-    return render(request, 'marketplace/chat.html', {'chat': chat, 'user':request.user})
+    return render(request, 'marketplace/chat.html', {'chat': chat, 'user':request.user, 'messages':messages})
 
 @login_required
 def create_chat(request):
@@ -242,56 +244,3 @@ def create_chat(request):
     UserChat.objects.create(user = request.user, chat = new_chat)
 
     return redirect(f'/chat/{new_chat.id}/')
-
-@login_required
-def create_message(request: HttpRequest) -> HttpResponse:
-    content = request.POST.get("content")
-    chat_id = request.GET.get("chat_id")
-    chat = Chat.objects.get(id=chat_id)
-
-    if content:
-        Message.objects.create(author=request.user, content=content, chat=chat)
-        return HttpResponse(status=201)
-    else:
-        return HttpResponse(status=200)
-
-@login_required  
-async def stream_chat_messages(request: HttpRequest) -> StreamingHttpResponse:
-    chat_id = request.GET.get("chat_id")
-    chat = await sync_to_async(Chat.objects.get)(id=chat_id)
-    
-    """
-    Streams chat messages to the client as we create messages.
-    """
-    async def event_stream():
-        """
-        We use this function to send a continuous stream of data
-        to the connected clients.
-        """
-        async for message in get_existing_messages():
-            yield message
- 
-        last_id = await get_last_message_id()
- 
-        # Continuously check for new messages
-        while True:
-            new_messages = Message.objects.filter(chat=chat).filter(id__gt=last_id).order_by('created_at').values(
-                'id', 'author__first_name', 'content'
-            )
-            async for message in new_messages:
-                yield f"data: {json.dumps(message)}\n\n"
-                last_id = message['id']
-            await asyncio.sleep(0.1)  # Adjust sleep time as needed to reduce db queries.
- 
-    async def get_existing_messages() -> AsyncGenerator:
-        messages = Message.objects.filter(chat=chat).order_by('created_at').values(
-            'id', 'author__first_name', 'content'
-        )
-        async for message in messages:
-            yield f"data: {json.dumps(message)}\n\n"
- 
-    async def get_last_message_id() -> int:
-        last_message = await Message.objects.filter(chat=chat).alast()
-        return last_message.id if last_message else 0
- 
-    return StreamingHttpResponse(event_stream(), content_type='text/event-stream')

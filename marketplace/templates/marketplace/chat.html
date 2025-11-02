@@ -7,12 +7,18 @@
 
 {% block content %}
 <section>
-  <h2>Item Request for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
-  <textarea id="chat-log" cols="100" rows="20" readonly></textarea><br>
-  <input id="chat-message-input" type="text" size="100"><br>
+  <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
+  <!-- Load existing messages  -->
+  <textarea id="chat-log" cols="100" rows="20" readonly> {% for message in messages %}
+{{ message.author.first_name }}: {{ message.content }}{% endfor %}
+</textarea>
+  <br><input id="chat-message-input" type="text" size="100"><br>
   <input id="chat-message-submit" type="button" value="Send">
 
   <script>
+    const textarea = document.querySelector('#chat-log');
+    textarea.scrollTop = textarea.scrollHeight;
+    
     const chatSocket = new WebSocket(
           'ws://'
           + window.location.host
@@ -20,8 +26,9 @@
     );
 
     chatSocket.onmessage = function(e) {
+          textarea.scrollTop = textarea.scrollHeight;
           const data = JSON.parse(e.data);
-          document.querySelector('#chat-log').value += (data.user_first_name + ': ' + data.message + '\n');
+          textarea.value += (data.user_first_name + ': ' + data.message + '\n');
     };
 
     chatSocket.onclose = function(e) {
