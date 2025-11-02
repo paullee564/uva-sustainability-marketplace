@@ -28,13 +28,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
         chat = await sync_to_async(Chat.objects.get)(id=self.scope["url_route"]["kwargs"]["chat_id"])
         await sync_to_async(Message.objects.create)(author=user, content=message, chat=chat)
         user_first_name = user.first_name
+        
         # Send message to room group
         await self.channel_layer.group_send(
             self.room_group_name, {"type": "chat.message", "message": message, "user_first_name":user_first_name}
         )
+        print("point1")
 
     # Receive message from room group
     async def chat_message(self, event):
+        print("point2")
         message = event["message"]
         user_first_name = event["user_first_name"]
 
