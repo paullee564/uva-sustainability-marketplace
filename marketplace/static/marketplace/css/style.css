@@ -19,6 +19,7 @@
 
 .layout {
      display: flex;
+     align-items: flex-start; /* keep sidebar and content aligned at top */
 }
 
 .navbar {
@@ -26,15 +27,15 @@
      display: flex;
      padding: 16px;
      background-color: #1793b0;
-     justify-content: space-between;
+     justify-content: flex-start;
      list-style: none;
      width: 200px;
+     flex: 0 0 200px; /* fixed sidebar width */
 
 }
 
 .navbar ul {
-     display: flex;
-     height: 100%;
+     display: block;
 }
 
 .navbar li {
@@ -44,6 +45,14 @@
 }
 
 .content {
-     display: flex;
+     flex: 1 1 auto; /* allow main content to take remaining space */
+     display: block;
+     padding: 16px 24px;
+}
+
+/* make sure content-wrapper doesn't exceed available width */
+.content-wrapper {
+     max-width: 1200px;
+     margin: 0 auto;
 }
 
