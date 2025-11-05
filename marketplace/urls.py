@@ -15,5 +15,10 @@ urlpatterns = [
     path('listing/<int:listing_id>/', views.listing_detail, name='listing_detail'),
     path('listing/edit/<int:listing_id>/', views.edit_listing, name='edit_listing'),
     path('listing/delete/<int:listing_id>/', views.delete_listing, name='delete_listing'),
-    path('listing/delete-selected', views.delete_selected, name='delete_selected')
+    path('listing/delete-selected', views.delete_selected, name='delete_selected'),
+
+    # Messaging
+    path('my-chats/', views.my_chats, name="my_chats"),
+    path('chat/<int:chat_id>/', views.chat, name='chat'),
+    path('create-chat/', views.create_chat, name='create_chat'),
 ]

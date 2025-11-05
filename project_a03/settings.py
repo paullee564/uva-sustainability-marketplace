@@ -22,6 +22,9 @@ load_dotenv(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = True
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-8*wfb9)#dvysx=p1ne)h$3v8q(p&*xo@nxx_q&!1!u-im@_d=*"
 
@@ -33,9 +36,12 @@ ALLOWED_HOSTS = ['localhost','127.0.0.1', 'cs-3240-a03-04435f33f31b.herokuapp.co
 
 AUTH_USER_MODEL = "marketplace.CustomUser" 
 
+ASGI_APPLICATION = 'project_a03.asgi.application'
+
 # Application definition
 
 INSTALLED_APPS = [
+    "daphne",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -201,3 +207,12 @@ else:
         "default": {"BACKEND": 'django.core.files.storage.FileSystemStorage'},
         "staticfiles": {"BACKEND": 'django.contrib.staticfiles.storage.StaticFilesStorage'},
     }
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            'hosts':[os.environ.get("REDISCLOUD_URL", "redis://localhost:6379")]
+        }
+    }
+}

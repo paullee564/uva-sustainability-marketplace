@@ -1,0 +1,56 @@
+{% extends 'marketplace/base_user.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'marketplace/css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<section>
+  <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
+  <!-- Load existing messages  -->
+  <textarea id="chat-log" cols="100" rows="20" readonly> {% for message in messages %}
+{{ message.author.first_name }}: {{ message.content }}{% endfor %}
+</textarea>
+  <br><input id="chat-message-input" type="text" size="100"><br>
+  <input id="chat-message-submit" type="button" value="Send">
+
+  <script>
+    const textarea = document.querySelector('#chat-log');
+    textarea.scrollTop = textarea.scrollHeight;
+    var ws_scheme = window.location.protocol == "https:" ? "wss" : "ws";
+    const chatSocket = new WebSocket(
+          ws_scheme + '://'
+          + window.location.host
+          + "/ws/chat/{{ chat.id }}/"
+    );
+
+    chatSocket.onmessage = function(e) {
+          textarea.scrollTop = textarea.scrollHeight;
+          const data = JSON.parse(e.data);
+          textarea.value += (data.user_first_name + ': ' + data.message + '\n');
+    };
+
+    chatSocket.onclose = function(e) {
+          console.error(e);
+      };
+
+    document.querySelector('#chat-message-input').focus();
+    document.querySelector('#chat-message-input').onkeyup = function(e) {
+        if (e.key === 'Enter') {  // enter, return
+            document.querySelector('#chat-message-submit').click();
+        }
+    };
+
+    document.querySelector('#chat-message-submit').onclick = function(e) {
+        const messageInputDom = document.querySelector('#chat-message-input');
+        const message = messageInputDom.value;
+        chatSocket.send(JSON.stringify({
+            'message': message,
+            'user_id': '{{ user.id }}',
+        }));
+        messageInputDom.value = '';
+    };
+  </script>
+</section>
+{% endblock %}

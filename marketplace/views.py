@@ -3,9 +3,13 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
-from .models import Listing, CustomUser
+from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm
-
+import asyncio
+from typing import AsyncGenerator
+from django.http import HttpRequest, StreamingHttpResponse, HttpResponse, HttpResponseForbidden
+import json
+from asgiref.sync import sync_to_async
 
 def home(request):
     return render(request, 'marketplace/home.html')
@@ -60,7 +64,9 @@ def add_listing(request):
 @login_required
 def listing_detail(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
-    context = {'listing': listing}
+    context = {'listing': listing, 'is_owner': listing.owner.id == request.user.id}
+    print(listing.owner.id == request.user.id)
+
     return render(request, 'marketplace/listing_detail.html', context)
 
 
@@ -206,3 +212,47 @@ def delete_selected(request):
             return redirect('my_listings')
         
     return HttpResponseForbidden("Invalid request")
+
+# Direct Messaging
+# Adapted from Tom Dekan (https://tomdekan.com/articles/instant-messenger)
+
+@login_required  
+def my_chats(request):
+    user_chats = UserChat.objects.filter(user = request.user)
+    chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats)).order_by('-created_at')
+    return render(request, 'marketplace/my_chats.html', {'chats':chats})
+
+@login_required  
+def chat(request, chat_id):
+    chat = Chat.objects.get(id=chat_id)
+
+    # Checking if user is allowed in the chat
+    allowed_user_ids = UserChat.objects.filter(chat = chat).values_list("user", flat=True)
+    if (request.user.id not in allowed_user_ids):
+        return redirect('user_home')
+    
+    messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
+
+    return render(request, 'marketplace/chat.html', {'chat': chat, 'user':request.user, 'messages':messages})
+
+@login_required
+def create_chat(request):
+    other_user_id = request.GET.get("user")
+    other_user = CustomUser.objects.get(id=other_user_id)
+
+    listing_id = request.GET.get("listing")
+    listing = Listing.objects.get(id=listing_id)
+
+    # Check if chat already exists
+    existing_chats = Chat.objects.filter(listing = listing_id) # Check that there are chats with this listing
+    if (existing_chats):
+        user_chat = UserChat.objects.filter(user = request.user.id, chat__in = existing_chats)
+        if (user_chat): # Check that this user has the chat
+            return redirect(f'/chat/{user_chat.first().chat.id}/')
+
+    # Chat does not already exist
+    new_chat = Chat.objects.create(listing = listing)
+    UserChat.objects.create(user = other_user, chat = new_chat)
+    UserChat.objects.create(user = request.user, chat = new_chat)
+
+    return redirect(f'/chat/{new_chat.id}/')

@@ -1,0 +1,15 @@
+{% extends 'marketplace/base_user.html' %}
+
+{% block content %}
+<section>
+  <h2>My Chats</h2>
+  <body>
+    {% for chat in chats %}
+       <p><a href="{% url 'chat' chat.id %}">Request for {{ chat.listing.title }}</a> (<a href="{% url 'listing_detail' chat.listing.id %}">Link to Listing</a>)</p>
+    {% empty %}
+    <p>No chats yet! Chats are created when you request an item or someone else requests your item.</p>
+    {% endfor %}
+  </body>
+</section>
+{% endblock %}
+
