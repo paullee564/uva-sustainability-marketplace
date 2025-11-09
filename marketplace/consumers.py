@@ -1,3 +1,8 @@
+# Description: Chat Consumer, connected to on Chat Page
+# Source: Adapted from Django Channels documentation tutorial
+#   (channels.readthedocs.io/en/stable/tutorial/part_1.html)
+# Notes: Used the Websockets communication from this tutorial and added queries to create chats.
+
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Message, CustomUser, Chat
