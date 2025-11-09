@@ -239,7 +239,7 @@ def create_chat(request):
             return redirect(f'/chat/{user_chat.first().chat.id}/')
 
     # Chat does not already exist
-    new_chat = Chat.objects.create(listing = listing)
+    new_chat = Chat.objects.create(listing = listing, created_by = request.user)
     UserChat.objects.create(user = other_user, chat = new_chat)
     UserChat.objects.create(user = request.user, chat = new_chat)
 
