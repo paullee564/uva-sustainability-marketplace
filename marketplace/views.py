@@ -201,9 +201,6 @@ def delete_selected(request):
         
     return HttpResponseForbidden("Invalid request")
 
-# Direct Messaging
-# Adapted from Tom Dekan (https://tomdekan.com/articles/instant-messenger)
-
 @login_required  
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
