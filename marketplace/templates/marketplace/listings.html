@@ -29,6 +29,7 @@
       <p><strong>Category:</strong> {{ listing.get_category_display }}</p>
       <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
       <p><strong>Owner:</strong> {{ listing.owner.username }}</p>
+      <a href="{% url 'flag_listing' listing.id %}" class="flag-button">Flag</a>
     </div>
   {% empty %}
     <p>No listings found.</p>

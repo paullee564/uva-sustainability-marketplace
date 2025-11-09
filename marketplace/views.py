@@ -244,3 +244,10 @@ def create_chat(request):
     UserChat.objects.create(user = request.user, chat = new_chat)
 
     return redirect(f'/chat/{new_chat.id}/')
+
+@login_required
+def flag_listing(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    listing.status = 'flagged'
+    listing.save()
+    return redirect('user_home')
