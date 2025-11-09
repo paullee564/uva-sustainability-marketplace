@@ -30,6 +30,10 @@ class Listing(models.Model):
         ('broken', 'Broken'),
     ]
 
+    STATUS_CHOICES = [
+        ('flagged', 'Flagged')
+    ]
+
     title = models.CharField(max_length=100)
     description = models.TextField()
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
