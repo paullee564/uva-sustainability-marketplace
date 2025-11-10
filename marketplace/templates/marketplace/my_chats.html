@@ -1,15 +1,72 @@
+<!--
+Description: Page with two tabs for Requests By Me/Requests For Me
+Source: Adapted from W3schools tutorial "HOW TO - Tabs"
+  (www.w3schools.com/howto/howto_js_tabs.asp)
+Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable tabs.
+-->
+
 {% extends 'marketplace/base_user.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'marketplace/css/my_chats.css' %}">
+{% endblock %}
 
 {% block content %}
 <section>
   <h2>My Chats</h2>
   <body>
-    {% for chat in chats %}
-       <p><a href="{% url 'chat' chat.id %}">Request for {{ chat.listing.title }}</a> (<a href="{% url 'listing_detail' chat.listing.id %}">Link to Listing</a>)</p>
-    {% empty %}
-    <p>No chats yet! Chats are created when you request an item or someone else requests your item.</p>
-    {% endfor %}
+    <!-- Tab links -->
+    <div class="tab">
+      <button class="tablinks" onclick="openTab(event, 'Requests By Me')" id="defaultOpen">Requests By Me</button>
+      <button class="tablinks" onclick="openTab(event, 'Requests For Me')">Requests For Me</button>
+    </div>
+
+    <!-- Tab content -->
+    <div id="Requests By Me" class="tabcontent">
+      <h3>Requests By Me</h3>
+      {% for chat in chats_by_me %}
+        <p class="chatbox"><a href="{% url 'chat' chat.id %}">Request for {{ chat.listing.title }}</a> | <a href="{% url 'listing_detail' chat.listing.id %}">Listing Details</a></p>
+      {% empty %}
+        <p>No chats yet! You have not requested any listings yet.</p>
+      {% endfor %}
+    </div>
+
+    <div id="Requests For Me" class="tabcontent">
+      <h3>Requests For Me</h3>
+      {% for chat in chats_not_by_me %}
+        <p class="chatbox"><a href="{% url 'chat' chat.id %}">Request for {{ chat.listing.title }}</a> | <a href="{% url 'listing_detail' chat.listing.id %}">Listing Details</a> | Request by <a href="{% url 'user_profile' %}?user={{ chat.created_by.id }}">{{ chat.created_by.username }}</a></p>
+      {% empty %}
+        <p>No chats yet! No one has requested your listings yet.</p>
+      {% endfor %}
+    </div>
   </body>
+
+  <script>
+    function openTab(evt, tabName) {
+      // Declare all variables
+      var i, tabcontent, tablinks;
+
+      // Get all elements with class="tabcontent" and hide them
+      tabcontent = document.getElementsByClassName("tabcontent");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].style.display = "none";
+      }
+
+      // Get all elements with class="tablinks" and remove the class "active"
+      tablinks = document.getElementsByClassName("tablinks");
+      for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].className = tablinks[i].className.replace(" active", "");
+      }
+
+      // Show the current tab, and add an "active" class to the button that opened the tab
+      document.getElementById(tabName).style.display = "block";
+      evt.currentTarget.className += " active";
+    } 
+
+    // Get the element with id="defaultOpen" and click on it
+    document.getElementById("defaultOpen").click();
+  </script>
 </section>
 {% endblock %}
 
