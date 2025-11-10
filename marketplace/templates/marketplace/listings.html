@@ -29,7 +29,13 @@
       <p><strong>Category:</strong> {{ listing.get_category_display }}</p>
       <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
       <p><strong>Owner:</strong> {{ listing.owner.username }}</p>
+      {% if listing.owner == user %}
+      <p>Disabled</p>
+      {% elif user in listing.flagged_by.all %}
+      <a href="{% url 'unflag_listing' listing.id %}" class="unflag-button">Unflag</a>
+      {% else %}
       <a href="{% url 'flag_listing' listing.id %}" class="flag-button">Flag</a>
+      {% endif %}
     </div>
   {% empty %}
     <p>No listings found.</p>

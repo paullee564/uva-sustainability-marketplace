@@ -112,17 +112,22 @@ def my_listings(request):
 
 @login_required
 def mod_listings(request):
+    
+    moderator_listings = Listing.objects.all().order_by('-created_at')
+
+    if request.GET.get('flagged') == "1":
+        moderator_listings = moderator_listings.filter(flagged__gt=0)
+
     query = request.GET.get('q', '')
 
     if query:
-        moderator_listings = Listing.objects.filter(
+        moderator_listings = moderator_listings.filter(
         (Q(title__icontains=query) | Q(description__icontains=query))
     ).order_by('-created_at')
-    else:
-        moderator_listings = Listing.objects.all().order_by('-created_at')
 
     context = {
-        'listings': moderator_listings
+        'listings': moderator_listings,
+        'showing_flagged': request.GET.get('flagged') == "1"
     }
 
     return render(request, 'marketplace/moderator_listings.html', context)
@@ -248,6 +253,27 @@ def create_chat(request):
 @login_required
 def flag_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
-    listing.status = 'flagged'
+
+    if listing.owner == request.user:
+        return HttpResponseForbidden("Cannot flag your own listing.")
+    
+    if request.user in listing.flagged_by.all():
+        return redirect("user_home")
+    
+    listing.flagged_by.add(request.user)
+    listing.flagged += 1
     listing.save()
     return redirect('user_home')
+
+@login_required
+def unflag_listing(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+
+    if request.user not in listing.flagged_by.all():
+        return redirect("user_home")
+    
+    listing.flagged_by.remove(request.user)
+    listing.flagged -= 1
+    listing.save()
+    return redirect('user_home')
+

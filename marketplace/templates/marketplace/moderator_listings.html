@@ -11,6 +11,12 @@
 <form method="GET" class="search-form">
   <input type="text" name="q" placeholder="Search listings..." value="{{ query }}">
   <button type="submit">Search</button>
+
+  {% if showing_flagged %}
+  <a href="{% url 'moderator_listings' %}" class="show-all-button">Show All Listings</a>
+  {% else %}
+  <a href="{% url 'moderator_listings' %}?flagged=1" class="show-flagged-button">Show Flagged Listings</a>
+  {% endif %}
 </form>
 
 <form method="POST" action="{% url 'delete_selected' %}">
