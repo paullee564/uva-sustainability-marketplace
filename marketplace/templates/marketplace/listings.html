@@ -30,11 +30,11 @@
       <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
       <p><strong>Owner:</strong> {{ listing.owner.username }}</p>
       {% if listing.owner == user %}
-      <p>Disabled</p>
+      <p><img src="{% static 'marketplace/icons/Unflagged-Inactive.png' %}" alt="Flag"></p>
       {% elif user in listing.flagged_by.all %}
-      <a href="{% url 'unflag_listing' listing.id %}" class="unflag-button">Unflag</a>
+      <a href="{% url 'unflag_listing' listing.id %}" class="unflag-button"><img src="{% static 'marketplace/icons/Flagged-Active.png' %}" alt="Unflag"></a>
       {% else %}
-      <a href="{% url 'flag_listing' listing.id %}" class="flag-button">Flag</a>
+      <a href="{% url 'flag_listing' listing.id %}" class="flag-button"><img src="{% static 'marketplace/icons/Unflagged-Active.png' %}" alt="Flag"></a>
       {% endif %}
     </div>
   {% empty %}
