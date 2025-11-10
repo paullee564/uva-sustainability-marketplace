@@ -41,7 +41,7 @@ def user_home(request):
         'listings': listings,
         'query': query,
     }
-    return render(request, 'marketplace/listings.html', context)
+    return render(request, 'marketplace/user_home.html', context)
 
 @login_required
 def moderator_home(request):
