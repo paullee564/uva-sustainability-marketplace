@@ -44,6 +44,10 @@ h1 {
 }
 h2 {
   font-size: 28px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--secondary-teal);
+
 }
 h3 {
   font-size: 24px;

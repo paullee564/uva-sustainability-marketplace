@@ -3,13 +3,6 @@
     margin: 0 auto;
 }
 
-.user-home h2 {
-    font-size: 28px;
-    margin-bottom: 24px;
-    padding-bottom: 12px;
-    border-bottom: 3px solid #17a2b8;
-}
-
 .actions-bar {
     display: flex;
     justify-content: space-between;
