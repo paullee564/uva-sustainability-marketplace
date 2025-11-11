@@ -86,6 +86,7 @@ def user_profile(request):
     
     context = {
         'form':form,
+        'username':request.user.username,
         'email':request.user.email,
         'image':request.user.image,
     }
@@ -99,7 +100,6 @@ def user_public_profile(request, username):
     context = {
         'profile_user': profile_user,
         'listings': user_listings,
-        'is_own_profile': request.user.is_authenticated and request.user == profile_user,
     }
     return render(request, 'marketplace/user_public_profile.html', context)
 
