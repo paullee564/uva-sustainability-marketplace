@@ -24,7 +24,7 @@
 
 .tabcontent {
   display: block;
-  width: 600px;
+  width: 100%;
   padding: 6px 12px;
   border: 1px solid #ccc;
   border-top: none;
