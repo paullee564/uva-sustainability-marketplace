@@ -2,19 +2,15 @@
 {% load static %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'marketplace/css/user_home.css' %}?{% now 'U' %}">
-{% endblock %}
+{% endblock %} 
 {% block content %}
 <div class="user-home">
     <h2>My Listings</h2> 
     <form method="POST" action="{% url 'delete_selected' %}">
         {% csrf_token %}
-
         <div class="actions-bar">
-            
             <button type="submit" class="btn-delete">Delete Selected</button>
-            
             </div> 
-
         <div class="listings-grid">
           {% for listing in listings %}
             
