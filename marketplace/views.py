@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
+from django.http import HttpResponseForbidden
 from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm
 import asyncio
@@ -40,7 +41,7 @@ def user_home(request):
         'listings': listings,
         'query': query,
     }
-    return render(request, 'marketplace/listings.html', context)
+    return render(request, 'marketplace/user_home.html', context)
 
 @login_required
 def moderator_home(request):
@@ -90,6 +91,17 @@ def user_profile(request):
     }
     
     return render(request, 'marketplace/user_profile.html', context)
+
+def user_public_profile(request, username):
+    profile_user = get_object_or_404(CustomUser, username=username)
+    user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
+
+    context = {
+        'profile_user': profile_user,
+        'listings': user_listings,
+        'is_own_profile': request.user.is_authenticated and request.user == profile_user,
+    }
+    return render(request, 'marketplace/user_public_profile.html', context)
 
 @login_required
 def my_listings(request):
