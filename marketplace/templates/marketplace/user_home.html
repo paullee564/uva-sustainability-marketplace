@@ -10,11 +10,11 @@
     <h2>Explore Listings</h2>
     
     <div class="actions-bar">
-        <a href="{% url 'add_listing' %}" class="btn">Add Listing</a>
+        <a href="{% url 'add_listing' %}" class="btn btn-primary">Add Listing</a>
         
         <form method="GET" class="search-container">
             <input type="search" name="q" placeholder="Search listings..." value="{{ query }}">
-            <button type="submit" class="btn-secondary">Search</button>
+            <button type="submit" class="btn btn-primary">Search</button>
         </form>
     </div>
     
