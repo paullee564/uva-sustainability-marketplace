@@ -5,10 +5,7 @@ from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
 from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm
-import asyncio
-from typing import AsyncGenerator
-from django.http import HttpRequest, StreamingHttpResponse, HttpResponse, HttpResponseForbidden
-import json
+from django.http import HttpResponseForbidden
 from asgiref.sync import sync_to_async
 
 def home(request):

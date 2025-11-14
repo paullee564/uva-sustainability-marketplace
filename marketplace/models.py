@@ -42,7 +42,6 @@ class Listing(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     last_updated = models.DateTimeField(auto_now=True)
     owner = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
-    flagged = models.IntegerField(default=0)
     flagged_by = models.ManyToManyField(CustomUser, related_name="flagged_listings", blank=True)
 
     def __str__(self):
