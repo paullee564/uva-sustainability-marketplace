@@ -10,7 +10,7 @@
     <h2>Explore Listings</h2>
     
     <div class="actions-bar">
-        <a href="{% url 'add_listing' %}" class="btn btn-primary">Create Listing</a>
+        <a href="{% url 'add_listing' %}?redirect=user_home" class="btn btn-primary">Create Listing</a>
         
         <form method="GET" class="search-container">
             <input type="search" name="q" placeholder="Search listings..." value="{{ query }}">

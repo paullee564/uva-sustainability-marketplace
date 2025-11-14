@@ -50,16 +50,24 @@ def moderator_home(request):
 
 @login_required
 def add_listing(request):
+    redirect_url = request.GET.get("redirect")  
+
     if request.method == 'POST':
         form = ListingForm(request.POST, request.FILES)
         if form.is_valid():
             listing = form.save(commit=False)
             listing.owner = request.user
-            listing.save()
-            return redirect('user_home')
+            listing.save()    
+            return redirect(redirect_url)       
     else:
         form = ListingForm()
-    return render(request, 'marketplace/add_listing.html', {'form': form})
+
+    is_moderator = request.user.groups.filter(name="moderator").exists()
+    if (is_moderator):
+        base_template = "marketplace/base_moderator.html"
+    else:
+        base_template = "marketplace/base_user.html"
+    return render(request, f'marketplace/add_listing.html', {'form': form, 'base_template': base_template})
 
 @login_required
 def listing_detail(request, listing_id):
