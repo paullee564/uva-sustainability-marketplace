@@ -17,7 +17,6 @@ urlpatterns = [
     path('listing/delete/<int:listing_id>/', views.delete_listing, name='delete_listing'),
     path('listing/delete-selected', views.delete_selected, name='delete_selected'),
     path('listing/flag/<int:listing_id>/', views.flag_listing, name='flag_listing'),
-    path('listing/unflag/<int:listing_id>/', views.unflag_listing, name='unflag_listing'),
 
     # Messaging
     path('my-chats/', views.my_chats, name="my_chats"),

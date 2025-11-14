@@ -260,28 +260,21 @@ def create_chat(request):
 
 @login_required
 def flag_listing(request, listing_id):
+    # Flags or unflags a listing
     listing = get_object_or_404(Listing, id=listing_id)
 
     if listing.owner == request.user:
         return HttpResponseForbidden("Cannot flag your own listing.")
     
     if request.user in listing.flagged_by.all():
-        return redirect("user_home")
-    
-    listing.flagged_by.add(request.user)
-    listing.flagged += 1
-    listing.save()
-    return redirect('user_home')
+        # Unflag if flagged
+        listing.flagged_by.remove(request.user)
+        listing.flagged -= 1
+        listing.save()
+    else:
+        # Flag if unflagged
+        listing.flagged_by.add(request.user)
+        listing.flagged += 1
+        listing.save()
 
-@login_required
-def unflag_listing(request, listing_id):
-    listing = get_object_or_404(Listing, id=listing_id)
-
-    if request.user not in listing.flagged_by.all():
-        return redirect("user_home")
-    
-    listing.flagged_by.remove(request.user)
-    listing.flagged -= 1
-    listing.save()
-    return redirect('user_home')
-
+    return redirect(request.META.get('HTTP_REFERER'))
