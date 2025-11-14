@@ -33,7 +33,15 @@
                         <p><strong>Category:</strong> {{ listing.category }}</p>
                         <p><strong>Condition:</strong> {{ listing.condition }}</p>
                         <p><strong>Owner:</strong> <a href="{% url 'user_public_profile' listing.owner.username %}">{{ listing.owner.username }}</a></p>
+                    {% if listing.owner != user %}
+                        {% if user in listing.flagged_by.all %}
+                        <a href="{% url 'unflag_listing' listing.id %}" class="unflag-button"><img src="{% static 'marketplace/icons/Flagged-Active.png' %}" alt="Unflag"></a>
+                        {% else %}
+                        <a href="{% url 'flag_listing' listing.id %}" class="flag-button"><img src="{% static 'marketplace/icons/Unflagged-Active.png' %}" alt="Flag"></a>
+                        {% endif %}
+                    {% endif %}
                     </div>
+                    
                 </div>
             {% endfor %}
         {% else %}
