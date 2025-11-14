@@ -5,11 +5,17 @@ from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
 from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm
-import asyncio
-from typing import AsyncGenerator
-from django.http import HttpRequest, StreamingHttpResponse, HttpResponse, HttpResponseForbidden
-import json
-from asgiref.sync import sync_to_async
+from django.http import HttpResponseForbidden
+
+def __is_moderator(request):
+    return request.user.groups.filter(name="moderator").exists()
+
+def __get_base_template(request):
+    # Used for pages that can be accessed by both moderator or user
+    if (__is_moderator(request)):
+        return "marketplace/base_moderator.html"
+    else:
+        return "marketplace/base_user.html"
 
 def home(request):
     return render(request, 'marketplace/home.html')
@@ -50,16 +56,20 @@ def moderator_home(request):
 
 @login_required
 def add_listing(request):
+    redirect_url = request.GET.get("redirect")  
+
     if request.method == 'POST':
         form = ListingForm(request.POST, request.FILES)
         if form.is_valid():
             listing = form.save(commit=False)
             listing.owner = request.user
-            listing.save()
-            return redirect('user_home')
+            listing.save()    
+            return redirect(redirect_url)       
     else:
         form = ListingForm()
-    return render(request, 'marketplace/add_listing.html', {'form': form})
+
+    base_template = __get_base_template(request)
+    return render(request, f'marketplace/add_listing.html', {'form': form, 'base_template': base_template})
 
 @login_required
 def listing_detail(request, listing_id):
@@ -97,53 +107,49 @@ def user_public_profile(request, username):
     profile_user = get_object_or_404(CustomUser, username=username)
     user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
 
+    base_template = __get_base_template(request)
     context = {
         'profile_user': profile_user,
         'listings': user_listings,
+        'base_template': base_template,
     }
+
     return render(request, 'marketplace/user_public_profile.html', context)
 
 @login_required
 def my_listings(request):
     query = request.GET.get('q', '')
-    if query:
-        user_listings = Listing.objects.filter(
-        (Q(title__icontains=query) | Q(description__icontains=query)),
-        owner=request.user
-    ).order_by('-created_at')
-    else:
-        user_listings = Listing.objects.filter(
-        owner=request.user
-    ).order_by('-created_at')
-
+    listings = Listing.objects.filter(
+        Q(title__icontains=query) | Q(description__icontains=query)
+    ).filter(owner=request.user).order_by('-created_at') if query else Listing.objects.filter(owner=request.user).order_by('-created_at')
     context = {
-        'listings': user_listings
+        'listings': listings,
+        'query': query,
     }
-
     return render(request, 'marketplace/my_listings.html', context)
 
 @login_required
 def mod_listings(request):
     query = request.GET.get('q', '')
-
-    if query:
-        moderator_listings = Listing.objects.filter(
-        (Q(title__icontains=query) | Q(description__icontains=query))
-    ).order_by('-created_at')
-    else:
-        moderator_listings = Listing.objects.all().order_by('-created_at')
+    listings = Listing.objects.filter(
+        Q(title__icontains=query) | Q(description__icontains=query)
+    ).order_by('-created_at') if query else Listing.objects.order_by('-created_at')
+    
+    if request.GET.get('flagged') == "1":
+        listings = listings.exclude(flagged_by__isnull=True)
 
     context = {
-        'listings': moderator_listings
+        'listings': listings,
+        'query': query,
+        'showing_flagged': request.GET.get('flagged') == "1",
     }
-
     return render(request, 'marketplace/moderator_listings.html', context)
 
 @login_required
 def edit_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
-    is_moderator = request.user.groups.filter(name="moderator").exists()
+    is_moderator = __is_moderator(request)
 
     if not is_moderator and listing.owner != request.user:
         return redirect("user_home")
@@ -167,7 +173,7 @@ def edit_listing(request, listing_id):
 def delete_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
-    is_moderator = request.user.groups.filter(name="moderator").exists()
+    is_moderator = __is_moderator(request)
 
     if not is_moderator and listing.owner != request.user:
         return redirect("user_home")
@@ -195,9 +201,9 @@ def delete_selected(request):
         listings = Listing.objects.filter(id__in=selected_ids)
 
         if not listings:
-            return redirect("user_home")
+            return redirect(request.META.get('HTTP_REFERER'))
 
-        is_moderator = request.user.groups.filter(name="moderator").exists()
+        is_moderator = __is_moderator(request)
 
         if 'confirm' not in request.POST:
             return render(request, 'marketplace/delete_selected_confirm.html', {'listings': listings, 'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html', })
@@ -256,3 +262,22 @@ def create_chat(request):
     UserChat.objects.create(user = request.user, chat = new_chat)
 
     return redirect(f'/chat/{new_chat.id}/')
+
+@login_required
+def flag_listing(request, listing_id):
+    # Flags or unflags a listing
+    listing = get_object_or_404(Listing, id=listing_id)
+
+    if listing.owner == request.user:
+        return HttpResponseForbidden("Cannot flag your own listing.")
+    
+    if request.user in listing.flagged_by.all():
+        # Unflag if flagged
+        listing.flagged_by.remove(request.user)
+        listing.save()
+    else:
+        # Flag if unflagged
+        listing.flagged_by.add(request.user)
+        listing.save()
+
+    return redirect(request.META.get('HTTP_REFERER'))

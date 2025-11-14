@@ -6,9 +6,7 @@
 {% block content %}
 <div class="user-home">
   <h2>My Listings</h2>
-  <form method="POST" action="{% url 'delete_selected' %}">
-    {% csrf_token %}
-    <div class="actions-bar">
+  <div class="actions-bar">
       <form method="GET" class="search-container">
         <input
           type="search"
@@ -17,8 +15,13 @@
           value="{{ query }}"
         />
         <button type="submit" class="btn btn-primary">Search</button>
-        <button type="submit" class="btn btn-delete">Delete Selected</button>
       </form>
+  </div>
+  <form method="POST" action="{% url 'delete_selected' %}">
+    {% csrf_token %}
+    <div class="actions-bar">
+      <a href="{% url 'add_listing'%}?redirect=my_listings" class="btn btn-primary">Create Listing</a>
+      <button type="submit" class="btn btn-delete">Delete Selected</button>
     </div>
     <div class="listings-grid">
       {% for listing in listings %}
@@ -52,9 +55,7 @@
           </h3>
           <p><strong>Category:</strong> {{ listing.get_category_display }}</p>
           <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
-          <p>
-            <strong>Owner:</strong> <a href="#">{{ listing.owner.username }}</a>
-          </p>
+          <p><strong>Owner:</strong> {{ listing.owner.username }}</p>
 
           <div class="listing-actions">
             <a

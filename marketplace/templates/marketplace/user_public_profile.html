@@ -1,4 +1,4 @@
-{% extends 'marketplace/base_user.html' %}
+{% extends base_template %}
 {% load static %}
 
 {% block extra_css %}
@@ -42,6 +42,15 @@
                         <p><strong>Category:</strong> {{ listing.category }}</p>
                         <p><strong>Condition:</strong> {{ listing.condition }}</p>
                         <p><strong>Owner:</strong> <a href="{% url 'user_public_profile' listing.owner.username %}">{{ listing.owner.username }}</a></p>
+                        {% if listing.owner != user %}
+                            <a href="{% url 'flag_listing' listing.id %}">
+                                {% if user in listing.flagged_by.all %}
+                                    <img src="{% static 'marketplace/icons/Flagged-Active.png' %}" alt="Unflag" title="Unflag listing" class="flag">
+                                {% else %}
+                                    <img src="{% static 'marketplace/icons/Unflagged-Active.png' %}" alt="Flag" title="Flag listing for moderator review" class="flag">
+                                {% endif %}
+                            </a>
+                        {% endif %}
                     </div>
                 </div>
             {% endfor %}

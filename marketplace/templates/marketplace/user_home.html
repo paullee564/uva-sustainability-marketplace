@@ -10,7 +10,7 @@
     <h2>Explore Listings</h2>
     
     <div class="actions-bar">
-        <a href="{% url 'add_listing' %}" class="btn btn-primary">Add Listing</a>
+        <a href="{% url 'add_listing' %}?redirect=user_home" class="btn btn-primary">Create Listing</a>
         
         <form method="GET" class="search-container">
             <input type="search" name="q" placeholder="Search listings..." value="{{ query }}">
@@ -33,7 +33,17 @@
                         <p><strong>Category:</strong> {{ listing.category }}</p>
                         <p><strong>Condition:</strong> {{ listing.condition }}</p>
                         <p><strong>Owner:</strong> <a href="{% url 'user_public_profile' listing.owner.username %}">{{ listing.owner.username }}</a></p>
+                    {% if listing.owner != user %}
+                        <a href="{% url 'flag_listing' listing.id %}">
+                            {% if user in listing.flagged_by.all %}
+                                <img src="{% static 'marketplace/icons/Flagged-Active.png' %}" alt="Unflag" title="Unflag listing" class="flag">
+                            {% else %}
+                                <img src="{% static 'marketplace/icons/Unflagged-Active.png' %}" alt="Flag" title="Flag listing for moderator review" class="flag">
+                            {% endif %}
+                        </a>
+                    {% endif %}
                     </div>
+                    
                 </div>
             {% endfor %}
         {% else %}

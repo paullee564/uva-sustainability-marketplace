@@ -30,6 +30,10 @@ class Listing(models.Model):
         ('broken', 'Broken'),
     ]
 
+    STATUS_CHOICES = [
+        ('flagged', 'Flagged')
+    ]
+
     title = models.CharField(max_length=100)
     description = models.TextField()
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
@@ -38,6 +42,7 @@ class Listing(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     last_updated = models.DateTimeField(auto_now=True)
     owner = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
+    flagged_by = models.ManyToManyField(CustomUser, related_name="flagged_listings", blank=True)
 
     def __str__(self):
         return self.title
