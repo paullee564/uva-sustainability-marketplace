@@ -106,42 +106,30 @@ def user_public_profile(request, username):
 @login_required
 def my_listings(request):
     query = request.GET.get('q', '')
-    if query:
-        user_listings = Listing.objects.filter(
-        (Q(title__icontains=query) | Q(description__icontains=query)),
-        owner=request.user
-    ).order_by('-created_at')
-    else:
-        user_listings = Listing.objects.filter(
-        owner=request.user
-    ).order_by('-created_at')
-
+    listings = Listing.objects.filter(
+        Q(title__icontains=query) | Q(description__icontains=query)
+    ).filter(owner=request.user).order_by('-created_at') if query else Listing.objects.filter(owner=request.user).order_by('-created_at')
     context = {
-        'listings': user_listings
+        'listings': listings,
+        'query': query,
     }
-
     return render(request, 'marketplace/my_listings.html', context)
 
 @login_required
 def mod_listings(request):
-    
-    moderator_listings = Listing.objects.all().order_by('-created_at')
-
-    if request.GET.get('flagged') == "1":
-        moderator_listings = moderator_listings.filter(flagged__gt=0)
-
     query = request.GET.get('q', '')
-
-    if query:
-        moderator_listings = moderator_listings.filter(
-        (Q(title__icontains=query) | Q(description__icontains=query))
-    ).order_by('-created_at')
+    listings = Listing.objects.filter(
+        Q(title__icontains=query) | Q(description__icontains=query)
+    ).order_by('-created_at') if query else Listing.objects.order_by('-created_at')
+    
+    if request.GET.get('flagged') == "1":
+        listings = listings.filter(flagged__gt=0)
 
     context = {
-        'listings': moderator_listings,
-        'showing_flagged': request.GET.get('flagged') == "1"
+        'listings': listings,
+        'query': query,
+        'showing_flagged': request.GET.get('flagged') == "1",
     }
-
     return render(request, 'marketplace/moderator_listings.html', context)
 
 @login_required
@@ -200,7 +188,7 @@ def delete_selected(request):
         listings = Listing.objects.filter(id__in=selected_ids)
 
         if not listings:
-            return redirect("user_home")
+            return redirect(request.META.get('HTTP_REFERER'))
 
         is_moderator = request.user.groups.filter(name="moderator").exists()
 

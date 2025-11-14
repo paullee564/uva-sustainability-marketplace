@@ -23,11 +23,16 @@
           placeholder="Search listings..."
           value="{{ query }}"
         />
+        <button type="submit" class="btn btn-primary">Search</button>
       </form>
-      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+
+  <form method="POST" action="{% url 'delete_selected' %}">
+    {% csrf_token %}
+    <div class="actions-bar">
+      <a href="{% url 'add_listing' %}" class="btn btn-primary">Create Listing</a>
       <button type="submit" class="btn btn-delete">Delete Selected</button>
     </div>
-  
   <div class="listings-grid">
       {% for listing in listings %}
 

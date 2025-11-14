@@ -1,10 +1,6 @@
 {% extends base %}
 {% load static %} 
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'marketplace/css/buttons.css' %}">
-{% endblock %} 
-
 {% block content %}
 <section class="delete-listing">
      <h2>Delete Listing</h2>
@@ -14,7 +10,7 @@
      <form method="POST">
           {% csrf_token %}
           <button type="submit" class = "btn btn-delete">Yes</button>
-          <a href="{% url 'my_listings' %}">Cancel</a>
+          <a href="#" onclick="history.back(); return false;">Cancel</a>
      </form>
 </section>
 {% endblock %}
