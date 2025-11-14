@@ -7,25 +7,22 @@
 
 {% block content %}
 <h2>All Listings</h2> 
-
-<form method="POST" action="{% url 'delete_selected' %}">
-  {% csrf_token %}
-  <div class="actions-bar">
-      {% if showing_flagged %}
-            <a href="{% url 'moderator_listings' %}" class="show-all-button">Show All Listings</a>
-        {% else %}
-            <a href="{% url 'moderator_listings' %}?flagged=1" class="show-flagged-button">Show Flagged Listings</a>
-      {% endif %}
-      <form method="GET" class="search-container">
-        <input
-          type="search"
-          name="q"
-          placeholder="Search listings..."
-          value="{{ query }}"
-        />
-        <button type="submit" class="btn btn-primary">Search</button>
-      </form>
-    </div>
+<div class="actions-bar">
+    {% if showing_flagged %}
+          <a href="{% url 'moderator_listings' %}" class="show-all-button">Show All Listings</a>
+      {% else %}
+          <a href="{% url 'moderator_listings' %}?flagged=1" class="show-flagged-button">Show Flagged Listings</a>
+    {% endif %}
+    <form method="GET" class="search-container">
+      <input
+        type="search"
+        name="q"
+        placeholder="Search listings..."
+        value="{{ query }}"
+      />
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
 
   <form method="POST" action="{% url 'delete_selected' %}">
     {% csrf_token %}
