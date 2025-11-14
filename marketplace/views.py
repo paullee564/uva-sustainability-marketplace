@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
@@ -125,10 +125,12 @@ def my_listings(request):
 @login_required
 def mod_listings(request):
     
-    moderator_listings = Listing.objects.all().order_by('-created_at')
+    moderator_listings = Listing.objects.annotate(
+        num_flags=Count('flagged_by')
+    ).order_by('-created_at')
 
     if request.GET.get('flagged') == "1":
-        moderator_listings = moderator_listings.filter(flagged__gt=0)
+        moderator_listings = moderator_listings.filter(num_flags__gt=0)
 
     query = request.GET.get('q', '')
 
@@ -273,7 +275,6 @@ def flag_listing(request, listing_id):
         return redirect("user_home")
     
     listing.flagged_by.add(request.user)
-    listing.flagged += 1
     listing.save()
     return redirect('user_home')
 
@@ -285,7 +286,6 @@ def unflag_listing(request, listing_id):
         return redirect("user_home")
     
     listing.flagged_by.remove(request.user)
-    listing.flagged -= 1
     listing.save()
     return redirect('user_home')
 

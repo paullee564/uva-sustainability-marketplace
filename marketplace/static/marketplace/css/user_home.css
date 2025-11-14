@@ -89,3 +89,23 @@
     color: #666;
     font-size: 18px;
 }
+
+.listing-footer { 
+    padding: 16px; 
+    text-align: right; 
+} 
+
+.listing-footer a { 
+    margin-bottom: 8px; 
+}
+
+.listing-footer img {
+    width: 24px;           
+    height: auto;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.listing-footer img:hover {
+    opacity: 0.7;
+}
