@@ -128,7 +128,7 @@ def mod_listings(request):
     ).order_by('-created_at') if query else Listing.objects.order_by('-created_at')
     
     if request.GET.get('flagged') == "1":
-        listings = listings.filter(flagged__gt=0)
+        listings = listings.exclude(flagged_by__isnull=True)
 
     context = {
         'listings': listings,
@@ -266,12 +266,10 @@ def flag_listing(request, listing_id):
     if request.user in listing.flagged_by.all():
         # Unflag if flagged
         listing.flagged_by.remove(request.user)
-        listing.flagged -= 1
         listing.save()
     else:
         # Flag if unflagged
         listing.flagged_by.add(request.user)
-        listing.flagged += 1
         listing.save()
 
     return redirect(request.META.get('HTTP_REFERER'))
