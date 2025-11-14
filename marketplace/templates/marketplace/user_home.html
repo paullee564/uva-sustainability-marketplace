@@ -1,6 +1,44 @@
 {% extends "marketplace/base_user.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'marketplace/css/user_home.css' %}?{% now 'U' %}">
+{% endblock %}
+
 {% block content %}
-  <section class="user-home">
-    <h2>User Home</h2>
-  </section>
+<section class="user-home">
+    <h2>Explore Listings</h2>
+    
+    <div class="actions-bar">
+        <a href="{% url 'add_listing' %}" class="btn btn-primary">Add Listing</a>
+        
+        <form method="GET" class="search-container">
+            <input type="search" name="q" placeholder="Search listings..." value="{{ query }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+    
+    <div class="listings-grid">
+        {% if listings %}
+            {% for listing in listings %}
+                <div class="listing-card">
+                    {% if listing.image %}
+                        <img src="{{ listing.image.url }}" alt="{{ listing.title }}" class="listing-image">
+                    {% else %}
+                        <div class="listing-image-placeholder">No Image</div>
+                    {% endif %}
+                    
+                    <div class="listing-content">
+                        <h3><a href="{% url 'listing_detail' listing.id %}">{{ listing.title }}</a></h3>
+                        <p><strong>Category:</strong> {{ listing.category }}</p>
+                        <p><strong>Condition:</strong> {{ listing.condition }}</p>
+                        <p><strong>Owner:</strong> <a href="{% url 'user_public_profile' listing.owner.username %}">{{ listing.owner.username }}</a></p>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-listings">No listings found.</p>
+        {% endif %}
+    </div>
+</section>
 {% endblock %}

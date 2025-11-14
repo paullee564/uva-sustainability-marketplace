@@ -10,7 +10,7 @@
      <form method="POST" enctype="multipart/form-data">
           {% csrf_token %}
           {{ form.as_p }}
-          <p><input type="submit" value="Save Changes" /></p>
+          <p><input type="submit" class="btn btn-primary" value="Save Changes" /></p>
           <a href="{% url 'my_listings' %}">Cancel</a>
      </form>
 </section>
