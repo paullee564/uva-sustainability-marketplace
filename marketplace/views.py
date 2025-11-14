@@ -6,7 +6,16 @@ from django.http import HttpResponseForbidden
 from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm
 from django.http import HttpResponseForbidden
-from asgiref.sync import sync_to_async
+
+def __is_moderator(request):
+    return request.user.groups.filter(name="moderator").exists()
+
+def __get_base_template(request):
+    # Used for pages that can be accessed by both moderator or user
+    if (__is_moderator(request)):
+        return "marketplace/base_moderator.html"
+    else:
+        return "marketplace/base_user.html"
 
 def home(request):
     return render(request, 'marketplace/home.html')
@@ -59,11 +68,7 @@ def add_listing(request):
     else:
         form = ListingForm()
 
-    is_moderator = request.user.groups.filter(name="moderator").exists()
-    if (is_moderator):
-        base_template = "marketplace/base_moderator.html"
-    else:
-        base_template = "marketplace/base_user.html"
+    base_template = __get_base_template(request)
     return render(request, f'marketplace/add_listing.html', {'form': form, 'base_template': base_template})
 
 @login_required
@@ -102,10 +107,13 @@ def user_public_profile(request, username):
     profile_user = get_object_or_404(CustomUser, username=username)
     user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
 
+    base_template = __get_base_template(request)
     context = {
         'profile_user': profile_user,
         'listings': user_listings,
+        'base_template': base_template,
     }
+
     return render(request, 'marketplace/user_public_profile.html', context)
 
 @login_required
@@ -141,7 +149,7 @@ def mod_listings(request):
 def edit_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
-    is_moderator = request.user.groups.filter(name="moderator").exists()
+    is_moderator = __is_moderator(request)
 
     if not is_moderator and listing.owner != request.user:
         return redirect("user_home")
@@ -165,7 +173,7 @@ def edit_listing(request, listing_id):
 def delete_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
-    is_moderator = request.user.groups.filter(name="moderator").exists()
+    is_moderator = __is_moderator(request)
 
     if not is_moderator and listing.owner != request.user:
         return redirect("user_home")
@@ -195,7 +203,7 @@ def delete_selected(request):
         if not listings:
             return redirect(request.META.get('HTTP_REFERER'))
 
-        is_moderator = request.user.groups.filter(name="moderator").exists()
+        is_moderator = __is_moderator(request)
 
         if 'confirm' not in request.POST:
             return render(request, 'marketplace/delete_selected_confirm.html', {'listings': listings, 'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html', })

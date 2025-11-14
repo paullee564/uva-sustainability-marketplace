@@ -63,7 +63,7 @@
           <p><strong>Category:</strong> {{ listing.get_category_display }}</p>
           <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
           <p>
-            <strong>Owner:</strong> <a href="#">{{ listing.owner.username }}</a>
+            <strong>Owner:</strong> <a href="{% url 'user_public_profile' listing.owner.username %}">{{ listing.owner.username }}</a>
           </p>
 
           <div class="listing-actions">
