@@ -1,27 +1,92 @@
-{% extends 'marketplace/base_user.html' %} 
-{% load static %} 
+{% extends 'marketplace/base_user.html' %}
+{% load static %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'marketplace/css/user_public_profile.css' %}" />
-{% endblock %} 
+{% endblock %}
 
 {% block content %}
 <section class="profile">
-  <h2>My Profile <a href="{% url 'user_public_profile' username %}"> View public profile</a></h2>
-  <body>
-    <div class="profile-image-wrapper">
-        {% if image %}
-            <img src="{{ image.url }}" class="profile-image">
-        {% endif %}
-    </div>
-    <form method="POST" enctype="multipart/form-data">
-      {% csrf_token %} {% for field in form %}
-      <p>{{ field.errors }} {{ field.label_tag }} {{ field }}</p>
-      {% endfor %}
-      <p>Email: {{email}}</p>
+  <h2>
+    My Profile 
+    <a href="{% url 'user_public_profile' username=request.user.username %}">
+      View public profile
+    </a>
+  </h2>
+  
+  <div class="profile-image-wrapper">
+      {% if image %}
+          <img src="{{ image.url }}" class="profile-image">
+      {% else %}
+          <img src="{% static 'marketplace/images/no-image.png' %}" class="profile-image">
+      {% endif %}
+  </div>
 
-      <p><input type="submit" class="btn btn-primary" value="Save Changes" /></p>
-    </form>
-  </body>
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <p>{{ form.nickname.label_tag }} {{ form.nickname }}</p>
+    <p>{{ form.biography.label_tag }} {{ form.biography }}</p>
+    
+    <!-- Giving Away -->
+    <p><strong>Giving Away:</strong></p>
+    <div class="category-view" id="giving-away-view">
+        {% if user.giving_away.all %}
+            {{ user.giving_away.all|join:", " }}
+        {% else %}
+            None
+        {% endif %}
+        <button type="button" class="btn btn-secondary btn-sm" id="edit-giving-away">Edit</button>
+    </div>
+    <div class="category-edit" id="giving-away-edit" style="display:none;">
+        {{ form.giving_away }}
+        <button type="button" class="btn btn-secondary btn-sm" id="cancel-giving-away">Cancel</button>
+    </div>
+
+    <!-- Looking For -->
+    <p><strong>Looking For:</strong></p>
+    <div class="category-view" id="looking-for-view">
+        {% if user.looking_for.all %}
+            {{ user.looking_for.all|join:", " }}
+        {% else %}
+            None
+        {% endif %}
+        <button type="button" class="btn btn-secondary btn-sm" id="edit-looking-for">Edit</button>
+    </div>
+    <div class="category-edit" id="looking-for-edit" style="display:none;">
+        {{ form.looking_for }}
+        <button type="button" class="btn btn-secondary btn-sm" id="cancel-looking-for">Cancel</button>
+    </div>
+
+    <p>Email: {{ email }}</p>
+
+    <p><input type="submit" class="btn btn-primary" value="Save Changes" /></p>
+  </form>
 </section>
+
+<script>
+  // Giving Away toggle
+  const givingView = document.getElementById('giving-away-view');
+  const givingEdit = document.getElementById('giving-away-edit');
+  document.getElementById('edit-giving-away').onclick = () => {
+      givingView.style.display = 'none';
+      givingEdit.style.display = 'block';
+  };
+  document.getElementById('cancel-giving-away').onclick = () => {
+      givingEdit.style.display = 'none';
+      givingView.style.display = 'block';
+  };
+
+  // Looking For toggle
+  const lookingView = document.getElementById('looking-for-view');
+  const lookingEdit = document.getElementById('looking-for-edit');
+  document.getElementById('edit-looking-for').onclick = () => {
+      lookingView.style.display = 'none';
+      lookingEdit.style.display = 'block';
+  };
+  document.getElementById('cancel-looking-for').onclick = () => {
+      lookingEdit.style.display = 'none';
+      lookingView.style.display = 'block';
+  };
+</script>
 {% endblock %}

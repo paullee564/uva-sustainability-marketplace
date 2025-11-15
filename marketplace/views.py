@@ -86,19 +86,18 @@ def user_profile(request):
         form = CustomUserEditForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
             form.save()
+            return redirect('user_profile')  # refresh page after save
     else:
-        form = CustomUserEditForm()
-    form = CustomUserEditForm(initial={
-        'username':request.user.username,
-        'first_name':request.user.first_name,
-        'last_name':request.user.last_name,
-    })
+        form = CustomUserEditForm(instance=request.user)
     
     context = {
-        'form':form,
-        'username':request.user.username,
-        'email':request.user.email,
-        'image':request.user.image,
+        'form': form,
+        'email': request.user.email,
+        'nickname': request.user.nickname,
+        'image': request.user.image,
+        'biography': request.user.biography,
+        'giving_away': request.user.giving_away.all(),
+        'looking_for': request.user.looking_for.all(),
     }
     
     return render(request, 'marketplace/user_profile.html', context)

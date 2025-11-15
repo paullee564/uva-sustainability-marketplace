@@ -25,7 +25,12 @@ class UserChatForm(forms.ModelForm):
 class CustomUserEditForm(forms.ModelForm):
     class Meta:
         model = CustomUser
-        fields = ["image", "username", "first_name", "last_name"]
+        fields = ["image", "nickname", "biography", "giving_away", "looking_for"]
+        widgets = {
+            "giving_away": forms.CheckboxSelectMultiple,
+            "looking_for": forms.CheckboxSelectMultiple,
+        }
+
 
 # These are for CustomUser setup
 class CustomUserCreationForm(UserCreationForm):
