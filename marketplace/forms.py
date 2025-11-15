@@ -37,3 +37,28 @@ class CustomUserChangeForm(UserChangeForm):
     class Meta:
         model = CustomUser
         fields = ["username", "first_name", "last_name", "image"]
+
+
+class WelcomeProfileForm(forms.ModelForm):
+    looking_for = forms.MultipleChoiceField(
+        choices=Listing.CATEGORY_CHOICES, required=False, widget=forms.SelectMultiple
+    )
+    giving_away = forms.MultipleChoiceField(
+        choices=Listing.CATEGORY_CHOICES, required=False, widget=forms.SelectMultiple
+    )
+
+    class Meta:
+        model = CustomUser
+        fields = ["first_name", "last_name", "nickname", "bio", "looking_for", "giving_away", "image"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # First/last name are populated from Google and are read-only in welcome flow
+        self.fields["first_name"].disabled = True
+        self.fields["last_name"].disabled = True
+        self.fields["first_name"].required = False
+        self.fields["last_name"].required = False
+        # Initialize multi-selects from instance JSON lists
+        if self.instance:
+            self.fields["looking_for"].initial = self.instance.looking_for or []
+            self.fields["giving_away"].initial = self.instance.giving_away or []

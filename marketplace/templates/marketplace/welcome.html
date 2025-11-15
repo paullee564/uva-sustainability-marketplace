@@ -1,0 +1,67 @@
+{% extends 'marketplace/base_user.html' %}
+{% load static %}
+
+{% block content %}
+<section class="welcome">
+  <h2>Welcome to the UVA Sustainability Store!</h2>
+  <p>To keep our community safe here are a few rules:</p>
+  <ol>
+    <li>Be respectful and honest in all interactions.</li>
+    <li>Share only items you can provide; pick up items promptly.</li>
+    <li>Coordinate meetups in safe, public locations.</li>
+  </ol>
+
+  <hr />
+
+  <h3>First, set up your profile</h3>
+  <form method="post" enctype="multipart/form-data" class="welcome-form">
+    {% csrf_token %}
+    <div>
+      <label for="id_first_name">First name</label><br>
+      {{ form.first_name }}
+    </div>
+    <div style="margin-top:8px;">
+      <label for="id_last_name">Last name</label><br>
+      {{ form.last_name }}
+    </div>
+    <div style="margin-top:8px;">
+      <label for="id_nickname">Nickname (displayed to others)</label><br>
+      {{ form.nickname }}
+    </div>
+    <div style="margin-top:8px;">
+      <label for="id_bio">Bio</label><br>
+      {{ form.bio }}
+    </div>
+    <div style="margin-top:8px;">
+      <label for="id_looking_for">Looking for (hold Cmd/Ctrl to select multiple)</label><br>
+      {{ form.looking_for }}
+    </div>
+    <div style="margin-top:8px;">
+      <label for="id_giving_away">Giving away (hold Cmd/Ctrl to select multiple)</label><br>
+      {{ form.giving_away }}
+    </div>
+    <div style="margin-top:8px;">
+      <label for="id_image">Profile picture</label><br>
+      {{ form.image }}
+    </div>
+    <div style="margin-top:12px;">
+      <button type="submit" class="btn">Save and continue</button>
+    </div>
+  </form>
+
+  <hr />
+
+  <div class="welcome-actions">
+    <h3>What would you like to do next?</h3>
+    <p><strong>Are you interested in giving away items?</strong><br>
+    Create an item listing and wait for anyone interested in picking it up. You will receive a notification and you will be able to chat with the interested person to discuss when and where the item will be picked up.</p>
+    <p><a class="btn" href="{% url 'add_listing' %}">Create an item listing now</a></p>
+    <p><strong>Are you interested in picking up items?</strong><br>
+    Click on an item listing on the Explore page to read the details of the listing and press the Request Item button. It will bring you into a chat with the owner of the listing, where you can discuss when and where to pickup the item.</p>
+    <p>
+      <a class="btn" href="{% url 'user_home' %}">Home</a>
+    </p>
+  </div>
+  
+</section>
+{% endblock %}

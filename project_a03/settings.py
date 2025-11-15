@@ -22,9 +22,6 @@ load_dotenv(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = True
-
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-8*wfb9)#dvysx=p1ne)h$3v8q(p&*xo@nxx_q&!1!u-im@_d=*"
 
@@ -33,6 +30,13 @@ DEBUG = True
 
 # ADD HEROKU APP URL HERE
 ALLOWED_HOSTS = ['localhost','127.0.0.1', 'cs-3240-a03-04435f33f31b.herokuapp.com']
+
+# Security settings (disable HTTPS redirect locally)
+if DEBUG:
+    SECURE_SSL_REDIRECT = False
+else:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
 
 AUTH_USER_MODEL = "marketplace.CustomUser" 
 
@@ -48,7 +52,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "marketplace",
+    "marketplace.apps.MarketplaceConfig",
     "django.contrib.sites",
     "allauth",
     "allauth.account",
@@ -169,14 +173,14 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 # --- Amazon S3 configuration ---
-# Only enable S3-backed storage when a bucket is configured
+# Only enable S3-backed storage in production when a bucket is configured
 AWS_ACCESS_KEY_ID = os.getenv('AWS_ACCESS_KEY_ID')
 AWS_SECRET_ACCESS_KEY = os.getenv('AWS_SECRET_ACCESS_KEY')
 AWS_S3_REGION_NAME = os.getenv('AWS_S3_REGION_NAME', 'us-east-1')
 
 AWS_STORAGE_BUCKET_NAME = os.getenv('AWS_STORAGE_BUCKET_NAME')
 
-if AWS_STORAGE_BUCKET_NAME:
+if not DEBUG and AWS_STORAGE_BUCKET_NAME:
     AWS_S3_SIGNATURE_VERSION = 's3v4'
     AWS_S3_ADDRESSING_STYLE = 'virtual'
 
@@ -212,7 +216,7 @@ CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
         'CONFIG': {
-            'hosts':[os.environ.get("REDISCLOUD_URL", "redis://localhost:6379")]
+            'hosts': [os.environ.get("REDISCLOUD_URL", "redis://localhost:6379")]
         }
     }
 }

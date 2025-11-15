@@ -3,6 +3,11 @@ from django.contrib.auth.models import AbstractUser
 
 class CustomUser(AbstractUser):
     image = models.ImageField(upload_to='profile/', blank=True, null=True)
+    nickname = models.CharField(max_length=50, blank=True, default="")
+    bio = models.TextField(blank=True, default="")
+    looking_for = models.JSONField(blank=True, default=list)
+    giving_away = models.JSONField(blank=True, default=list)
+    onboarding_complete = models.BooleanField(default=True)
 
     def __str__(self):
         return self.username
