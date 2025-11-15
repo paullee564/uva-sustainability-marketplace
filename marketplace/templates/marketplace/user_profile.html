@@ -22,7 +22,7 @@
       {% if user.image %}
           <img src="{{ user.image.url }}" class="profile-image">
       {% else %}
-          <img src="{% static 'marketplace/images/no-image.png' %}" class="profile-image">
+          <img class="profile-image"> <!-- blank -->
       {% endif %}
       <button type="button" class="btn btn-secondary btn-sm" id="edit-image">Edit</button>
     </div>
@@ -32,9 +32,13 @@
       <button type="button" class="btn btn-secondary btn-sm" id="cancel-image">Cancel</button>
     </div>
 
+    <!-- Uneditable fields -->
+    <p><strong>Name:</strong> {{ first_name }} {{ last_name }} (not shown to others)</p>
+    <p><strong>Email:</strong> {{ email }}</p>
+
     <!-- Other profile fields -->
-    <p>{{ form.nickname.label_tag }} {{ form.nickname }}</p>
-    <p>{{ form.biography.label_tag }} {{ form.biography }}</p>
+    <p><strong>{{ form.nickname.label_tag }}</strong> {{ form.nickname }}</p>
+    <p><strong>{{ form.biography.label_tag }}</strong> {{ form.biography }}</p>
 
     <!-- Giving Away -->
     <p><strong>Giving Away:</strong></p>
@@ -65,8 +69,6 @@
         {{ form.looking_for }}
         <button type="button" class="btn btn-secondary btn-sm" id="cancel-looking-for">Cancel</button>
     </div>
-
-    <p>Email: {{ email }}</p>
 
     <!-- Save Changes button saves everything, including profile image -->
     <p><input type="submit" class="btn btn-primary" value="Save Changes" /></p>

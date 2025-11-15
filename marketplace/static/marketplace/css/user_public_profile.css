@@ -56,6 +56,10 @@
   margin-bottom: 8px;
 }
 
+.profile p {
+  margin-bottom: 8px;
+}
+
 .btn-edit-profile {
   display: inline-block;
   padding: 8px 16px;
