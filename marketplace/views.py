@@ -22,7 +22,15 @@ def home(request):
     return render(request, 'marketplace/home.html')
 
 def explore(request):
-    return render(request, 'marketplace/explore.html')
+    query = request.GET.get('q', '').strip()
+    listings = Listing.objects.all().order_by('-created_at')
+    if query:
+        listings = listings.filter(Q(title__icontains=query) | Q(description__icontains=query))
+    context = {
+        'listings': listings,
+        'query': query,
+    }
+    return render(request, 'marketplace/explore.html', context)
 
 @login_required
 def post_login(request):
@@ -80,6 +88,12 @@ def listing_detail(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
     context = {'listing': listing, 'is_owner': listing.owner.id == request.user.id}
     return render(request, 'marketplace/listing_detail.html', context)
+
+
+def public_listing_detail(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    context = {'listing': listing}
+    return render(request, 'marketplace/listing_detail_public.html', context)
 
 
 @login_required

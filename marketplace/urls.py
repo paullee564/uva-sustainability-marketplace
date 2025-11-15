@@ -15,6 +15,7 @@ urlpatterns = [
     path('my-listings/', views.my_listings, name="my_listings"),
     path('moderator-listings/', views.mod_listings, name="moderator_listings"),
     path('listing/<int:listing_id>/', views.listing_detail, name='listing_detail'),
+    path('public/listing/<int:listing_id>/', views.public_listing_detail, name='public_listing_detail'),
     path('listing/edit/<int:listing_id>/', views.edit_listing, name='edit_listing'),
     path('listing/delete/<int:listing_id>/', views.delete_listing, name='delete_listing'),
     path('listing/delete-selected', views.delete_selected, name='delete_selected'),
