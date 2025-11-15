@@ -24,6 +24,30 @@
         </div>
     </div>
 
+    <div class="profile-header-container">
+        <div class="profile-info">
+            <h1>Biography</h1>
+            {{ profile_user.biography }}
+        </div>
+    </div>
+
+    <div class="profile-header-container">
+        <div class="profile-info">
+            <h1>Looking for...</h1>
+            {% if profile_user.looking_for.all %}
+                {{ profile_user.looking_for.all|join:", " }}
+            {% else %}
+                Nothing
+            {% endif %}
+            <h1>Giving away...</h1>
+            {% if profile_user.giving_away.all %}
+                {{ profile_user.giving_away.all|join:", " }}
+            {% else %}
+                Nothing
+            {% endif %}
+        </div>
+    </div>
+
     <h2 class="section-title">{{ profile_user.nickname }}'s Listings ({{ listings.count }})</h2>
 
     <div class="listings-grid">
