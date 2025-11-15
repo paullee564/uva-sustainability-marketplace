@@ -322,3 +322,4 @@ def flag_listing(request, listing_id):
         listing.save()
 
     return redirect(request.META.get('HTTP_REFERER'))
+

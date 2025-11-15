@@ -7,6 +7,7 @@ class CustomUser(AbstractUser):
     biography = models.TextField(max_length=1000, blank=True, null=True)
     # Marks whether the user finished the welcome flow
     onboarding_complete = models.BooleanField(default=True, null=True)
+    is_suspended = models.BooleanField(default=False)
     
     CATEGORY_CHOICES = [
         ('furniture', 'Furniture'),
