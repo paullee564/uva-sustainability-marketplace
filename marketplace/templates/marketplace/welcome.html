@@ -3,53 +3,63 @@
 
 {% block content %}
 <section class="welcome">
+  <style>
+    .welcome .rules-intro { font-weight: 700; margin: 0 0 8px 0; }
+    .welcome .rules-list { margin: 0 0 16px 0; padding-left: 1.25rem; }
+    .welcome .section-divider { margin: 20px 0 24px; }
+    .welcome .field { margin-top: 8px; }
+    .welcome .checkbox-group { margin-top: 12px; }
+    .welcome .checkbox-group .group-title { font-weight: 700; display: block; margin-bottom: 6px; }
+    .welcome .between-checkboxes { margin-top: 16px; }
+    .welcome .profile-pic-group { margin-top: 16px; }
+    .welcome .btn-row { margin-top: 12px; margin-bottom: 20px; }
+  </style>
   <h2>Welcome to the UVA Sustainability Store!</h2>
-  <p>To keep our community safe here are a few rules:</p>
-  <ol>
+  <p class="rules-intro">To keep our community safe, here are a few rules:</p>
+  <ol class="rules-list">
     <li>Be respectful and honest in all interactions.</li>
     <li>Share only items you can provide; pick up items promptly.</li>
     <li>Coordinate meetups in safe, public locations.</li>
   </ol>
-
-  <hr />
+  <hr class="section-divider" />
 
   <h3>First, set up your profile:</h3>
   <form method="post" enctype="multipart/form-data" class="welcome-form">
     {% csrf_token %}
-    <div>
+    <div class="field">
       <label for="id_first_name">First name</label><br>
       {{ form.first_name }}
     </div>
-    <div style="margin-top:8px;">
+    <div class="field">
       <label for="id_last_name">Last name</label><br>
       {{ form.last_name }}
     </div>
-    <div style="margin-top:8px;">
+    <div class="field">
       <label for="id_nickname">Nickname (displayed to others)</label><br>
       {{ form.nickname }}
     </div>
-    <div style="margin-top:8px;">
+    <div class="field">
       <label for="id_biography">Bio</label><br>
       {{ form.biography }}
     </div>
-    <div style="margin-top:8px;">
-      <label for="id_looking_for">Looking for:</label><br>
-      {{ form.looking_for }}
-    </div>
-    <div style="margin-top:8px;">
-      <label for="id_giving_away">Giving away:</label><br>
+    <div class="checkbox-group">
+      <label class="group-title" for="id_giving_away">Giving away:</label>
       {{ form.giving_away }}
     </div>
-    <div style="margin-top:8px;">
+    <div class="checkbox-group between-checkboxes">
+      <label class="group-title" for="id_looking_for">Looking for:</label>
+      {{ form.looking_for }}
+    </div>
+    <div class="field profile-pic-group">
       <label for="id_image">Profile picture</label><br>
       {{ form.image }}
     </div>
-    <div style="margin-top:12px;">
+    <div class="btn-row">
       <button type="submit" class="btn btn-primary">Save and continue</button>
     </div>
   </form>
 
-  <hr />
+  <hr class="section-divider" />
 
   <div class="welcome-actions">
     <h3>What would you like to do next?</h3>
