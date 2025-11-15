@@ -3,8 +3,8 @@ from django.contrib.auth.models import AbstractUser
 
 class CustomUser(AbstractUser):
     image = models.ImageField(upload_to='profile/', blank=True, null=True)
-    nickname = models.CharField(max_length=50, blank=True)
-    biography = models.TextField(blank=True)
+    nickname = models.CharField(max_length=50, blank=True, null=True)
+    biography = models.TextField(max_length=1000, blank=True, null=True)
     
     CATEGORY_CHOICES = [
         ('furniture', 'Furniture'),
@@ -28,7 +28,7 @@ class CustomUser(AbstractUser):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.nickname or self.username
+        return self.nickname
 
 # Helper model for multi-select categories
 class ListingCategory(models.Model):

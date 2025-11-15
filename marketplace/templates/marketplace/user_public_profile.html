@@ -20,8 +20,31 @@
         </div>
 
         <div class="profile-info">
-            <h1>{{ profile_user.first_name }} {{ profile_user.last_name }}</h1>
-            <p class="profile-detail"><strong>Nickname:</strong> {{ profile_user.nickname }}</p>
+            <h1>{{ profile_user.nickname }}</h1>
+        </div>
+    </div>
+
+    <div class="profile-header-container">
+        <div class="profile-info">
+            <h1>Biography</h1>
+            {{ profile_user.biography }}
+        </div>
+    </div>
+
+    <div class="profile-header-container">
+        <div class="profile-info">
+            <h1>Looking for...</h1>
+            {% if profile_user.looking_for.all %}
+                {{ profile_user.looking_for.all|join:", " }}
+            {% else %}
+                Nothing
+            {% endif %}
+            <h1>Giving away...</h1>
+            {% if profile_user.giving_away.all %}
+                {{ profile_user.giving_away.all|join:", " }}
+            {% else %}
+                Nothing
+            {% endif %}
         </div>
     </div>
 
@@ -41,11 +64,6 @@
                         <h3><a href="{% url 'listing_detail' listing.id %}">{{ listing.title }}</a></h3>
                         <p><strong>Category:</strong> {{ listing.category }}</p>
                         <p><strong>Condition:</strong> {{ listing.condition }}</p>
-                        <p><strong>Owner:</strong> 
-                            <a href="{% url 'user_public_profile' listing.owner.username %}">
-                                {{ listing.owner.nickname }}
-                            </a>
-                        </p>
                         {% if listing.owner != user %}
                             <a href="{% url 'flag_listing' listing.id %}">
                                 {% if user in listing.flagged_by.all %}

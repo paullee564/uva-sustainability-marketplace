@@ -56,6 +56,11 @@
   margin-bottom: 8px;
 }
 
+.profile p {
+  margin-bottom: 16px;
+  margin-top: 16px;
+}
+
 .btn-edit-profile {
   display: inline-block;
   padding: 8px 16px;
@@ -77,66 +82,12 @@
   margin-bottom: 20px;
 }
 
-.listings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    gap: 20px;
+    flex-wrap: wrap;
 }
 
-.listing-card {
-  background-color: #ffffff;
-  border-radius: 10px;
-  padding: 18px 20px; 
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-  transition: transform 0.2s, box-shadow 0.2s;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-.listing-card:hover {
-  transform: translateY(-5px);
-}
-
-.listing-image {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-  background: #f0f0f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #aaa;
-  font-size: 14px;
-}
-
-.listing-title a {
-  font-weight: bold;
-  color: #333;
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.listing-title a:hover {
-  color: #17a2b8;
-}
-
-.listing-info {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 5px;
-}
-
-.listing-posted-date {
-  color: #999;
-  font-size: 12px;
-  margin-top: 8px;
-}
-
-.no-listings {
-  text-align: center;
-  background: #fff;
-  padding: 40px;
-  border-radius: 10px;
-  color: #777;
-}
