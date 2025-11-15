@@ -1,5 +1,5 @@
 from django import forms
-from .models import Listing, Message, Chat, UserChat, CustomUser
+from .models import Listing, Message, Chat, UserChat, CustomUser, ListingCategory
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 
 class ListingForm(forms.ModelForm):
@@ -27,8 +27,8 @@ class CustomUserEditForm(forms.ModelForm):
         model = CustomUser
         fields = ["image", "nickname", "biography", "giving_away", "looking_for"]
         widgets = {
-            "giving_away": forms.CheckboxSelectMultiple,
-            "looking_for": forms.CheckboxSelectMultiple,
+            "giving_away": forms.CheckboxSelectMultiple(),
+            "looking_for": forms.CheckboxSelectMultiple(),
         }
 
 
@@ -45,20 +45,20 @@ class CustomUserChangeForm(UserChangeForm):
 
 
 class WelcomeProfileForm(forms.ModelForm):
-    looking_for = forms.MultipleChoiceField(
-        choices=Listing.CATEGORY_CHOICES,
+    looking_for = forms.ModelMultipleChoiceField(
+        queryset=ListingCategory.objects.all(),
         required=False,
         widget=forms.CheckboxSelectMultiple,
     )
-    giving_away = forms.MultipleChoiceField(
-        choices=Listing.CATEGORY_CHOICES,
+    giving_away = forms.ModelMultipleChoiceField(
+        queryset=ListingCategory.objects.all(),
         required=False,
         widget=forms.CheckboxSelectMultiple,
     )
 
     class Meta:
         model = CustomUser
-        fields = ["first_name", "last_name", "nickname", "bio", "looking_for", "giving_away", "image"]
+        fields = ["first_name", "last_name", "nickname", "biography", "looking_for", "giving_away", "image"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -67,7 +67,4 @@ class WelcomeProfileForm(forms.ModelForm):
         self.fields["last_name"].disabled = True
         self.fields["first_name"].required = False
         self.fields["last_name"].required = False
-        # Initialize multi-selects from instance JSON lists
-        if self.instance:
-            self.fields["looking_for"].initial = self.instance.looking_for or []
-            self.fields["giving_away"].initial = self.instance.giving_away or []
+        # No manual initialization needed; ModelForm handles M2M initial values
