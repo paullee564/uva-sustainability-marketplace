@@ -5,8 +5,6 @@ class CustomUser(AbstractUser):
     image = models.ImageField(upload_to='profile/', blank=True, null=True)
     nickname = models.CharField(max_length=50, blank=True)
     biography = models.TextField(blank=True)
-    # Marks whether the user finished the welcome flow
-    onboarding_complete = models.BooleanField(default=True)
     
     CATEGORY_CHOICES = [
         ('furniture', 'Furniture'),

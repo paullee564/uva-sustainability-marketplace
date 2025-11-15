@@ -1,5 +1,5 @@
 from django import forms
-from .models import Listing, Message, Chat, UserChat, CustomUser, ListingCategory
+from .models import Listing, Message, Chat, UserChat, CustomUser
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 
 class ListingForm(forms.ModelForm):
@@ -27,8 +27,8 @@ class CustomUserEditForm(forms.ModelForm):
         model = CustomUser
         fields = ["image", "nickname", "biography", "giving_away", "looking_for"]
         widgets = {
-            "giving_away": forms.CheckboxSelectMultiple(),
-            "looking_for": forms.CheckboxSelectMultiple(),
+            "giving_away": forms.CheckboxSelectMultiple,
+            "looking_for": forms.CheckboxSelectMultiple,
         }
 
 
@@ -42,29 +42,3 @@ class CustomUserChangeForm(UserChangeForm):
     class Meta:
         model = CustomUser
         fields = ["username", "first_name", "last_name", "image"]
-
-
-class WelcomeProfileForm(forms.ModelForm):
-    looking_for = forms.ModelMultipleChoiceField(
-        queryset=ListingCategory.objects.all(),
-        required=False,
-        widget=forms.CheckboxSelectMultiple,
-    )
-    giving_away = forms.ModelMultipleChoiceField(
-        queryset=ListingCategory.objects.all(),
-        required=False,
-        widget=forms.CheckboxSelectMultiple,
-    )
-
-    class Meta:
-        model = CustomUser
-        fields = ["first_name", "last_name", "nickname", "biography", "looking_for", "giving_away", "image"]
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # First/last name are populated from Google and are read-only in welcome flow
-        self.fields["first_name"].disabled = True
-        self.fields["last_name"].disabled = True
-        self.fields["first_name"].required = False
-        self.fields["last_name"].required = False
-        # No manual initialization needed; ModelForm handles M2M initial values
