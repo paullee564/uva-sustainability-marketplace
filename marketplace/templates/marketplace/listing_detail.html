@@ -25,6 +25,6 @@
   </p>
   {% if not is_owner %}
         <a href="{% url 'create_chat' %}?user={{ listing.owner.id }}&listing={{ listing.id }}" class="btn">Request Item</a>
-    {% endif %}
+  {% endif %}
 </div>
 {% endblock %}

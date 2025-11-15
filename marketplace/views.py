@@ -6,6 +6,7 @@ from django.http import HttpResponseForbidden
 from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm
 from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 
 def __is_moderator(request):
     return request.user.groups.filter(name="moderator").exists()
@@ -296,3 +297,15 @@ def flag_listing(request, listing_id):
         listing.save()
 
     return redirect(request.META.get('HTTP_REFERER'))
+
+@login_required
+@require_POST
+def accept_listing_request(request, pk):
+    listing = get_object_or_404(Listing, pk=pk)
+    if listing.owner != request.user:
+        django.messages.error(request, "You do not have permission to accept this listing request.")
+        return redirect('my_chats')
+
+    listing.status = Listing.STATUS_UNAVAILABLE
+    listing.save()
+    return redirect('my_chats')
