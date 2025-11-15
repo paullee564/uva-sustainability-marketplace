@@ -32,7 +32,7 @@
                         <h3><a href="{% url 'listing_detail' listing.id %}">{{ listing.title }}</a></h3>
                         <p><strong>Category:</strong> {{ listing.category }}</p>
                         <p><strong>Condition:</strong> {{ listing.condition }}</p>
-                        <p><strong>Owner:</strong> <a href="{% url 'user_public_profile' listing.owner.nickname %}">{{ listing.owner.nickname }}</a></p>
+                        <p><strong>Owner:</strong> <a href="{% url 'user_public_profile' listing.owner.id %}">{{ listing.owner.nickname }}</a></p>
                     {% if listing.owner != user %}
                         <a href="{% url 'flag_listing' listing.id %}">
                             {% if user in listing.flagged_by.all %}

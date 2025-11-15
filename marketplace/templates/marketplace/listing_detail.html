@@ -21,7 +21,7 @@
   <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
   <p><strong>Last Updated:</strong> {{ listing.last_updated|date:"M d, Y H:i" }}</p>
   <p><strong>Owner:</strong>
-    <a href="{% url 'user_public_profile' listing.owner.nickname %}">{{ listing.owner.nickname }}</a>
+    <a href="{% url 'user_public_profile' listing.owner.id %}">{{ listing.owner.nickname }}</a>
   </p>
   {% if not is_owner %}
         <a href="{% url 'create_chat' %}?user={{ listing.owner.id }}&listing={{ listing.id }}" class="btn btn-primary">Request Item</a>

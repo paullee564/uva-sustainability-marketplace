@@ -102,8 +102,8 @@ def user_profile(request):
     
     return render(request, 'marketplace/user_profile.html', context)
 
-def user_public_profile(request, nickname):
-    profile_user = get_object_or_404(CustomUser, nickname=nickname)
+def user_public_profile(request, user_id):
+    profile_user = get_object_or_404(CustomUser, id=user_id)
     user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
 
     base_template = __get_base_template(request)
