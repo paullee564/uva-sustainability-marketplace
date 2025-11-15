@@ -13,7 +13,8 @@ Notes: Used the Websockets communication and HTML from this tutorial.
   <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
   <!-- Load existing messages  -->
   <textarea id="chat-log" cols="100" rows="20" readonly> {% for message in messages %}
-{{ message.author.first_name }}: {{ message.content }}{% endfor %}
+    {{ message.author.nickname|default:message.author.first_name|default:message.author.username }}: {{ message.content }}
+    {% endfor %}
 </textarea>
   <br><input id="chat-message-input" type="text" size="100"><br>
   <input id="chat-message-submit" type="submit" class="btn btn-primary" type="button" value="Send">
@@ -31,7 +32,7 @@ Notes: Used the Websockets communication and HTML from this tutorial.
     chatSocket.onmessage = function(e) {
           textarea.scrollTop = textarea.scrollHeight;
           const data = JSON.parse(e.data);
-          textarea.value += (data.user_first_name + ': ' + data.message + '\n');
+          textarea.value += (data.user_display_name + ': ' + data.message + '\n');
     };
 
     chatSocket.onclose = function(e) {
