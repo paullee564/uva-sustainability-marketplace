@@ -9,6 +9,7 @@ urlpatterns = [
     path('moderator-home/', views.moderator_home, name="moderator_home"),
     path('add-listing/', views.add_listing, name="add_listing"), # Add new listing page
     path('user-profile/', views.user_profile, name="user_profile"),
+    path('delete-account/', views.delete_account, name='delete_account'),
     path('user/<int:user_id>/', views.user_public_profile, name='user_public_profile'),  #View other users' profiles
     path('my-listings/', views.my_listings, name="my_listings"),
     path('moderator-listings/', views.mod_listings, name="moderator_listings"),

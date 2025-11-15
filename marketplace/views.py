@@ -102,6 +102,14 @@ def user_profile(request):
     
     return render(request, 'marketplace/user_profile.html', context)
 
+@login_required
+def delete_account(request):
+    if request.method == 'POST':
+        request.user.delete()
+        return redirect('home')
+        
+    return render(request, 'marketplace/delete_account_confirm.html')
+
 def user_public_profile(request, user_id):
     profile_user = get_object_or_404(CustomUser, id=user_id)
     user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')

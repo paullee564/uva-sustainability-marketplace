@@ -70,8 +70,11 @@
         <button type="button" class="btn btn-secondary btn-sm" id="cancel-looking-for">Cancel</button>
     </div>
 
-    <!-- Save Changes button saves everything, including profile image -->
-    <p><input type="submit" class="btn btn-primary" value="Save Changes" /></p>
+    <div class="footer">
+        <!-- Save Changes button saves everything, including profile image -->
+        <p><input type="submit" class="btn btn-primary" value="Save Changes" /></p>
+        <a href="{% url 'delete_account' %}" class="btn btn-delete">Delete Account</a>
+    </div>
   </form>
 </section>
 
