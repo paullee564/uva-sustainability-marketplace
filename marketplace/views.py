@@ -3,8 +3,9 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
+from django.contrib import messages as dj_messages
 from .models import Listing, Message, Chat, UserChat, CustomUser
-from .forms import ListingForm, CustomUserEditForm
+from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
 from django.http import HttpResponseForbidden
 
 def __is_moderator(request):
@@ -26,6 +27,9 @@ def explore(request):
 @login_required
 def post_login(request):
     user = request.user
+    # First-time onboarding
+    if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
+        return redirect('welcome')
     if user.groups.filter(name='moderator').exists():
         try:
             return redirect('moderator_home')
@@ -101,6 +105,27 @@ def user_profile(request):
     }
     
     return render(request, 'marketplace/user_profile.html', context)
+
+
+@login_required
+def welcome(request):
+    if request.method == 'GET' and getattr(request.user, 'onboarding_complete', True):
+        return redirect('post_login')
+
+    if request.method == 'POST':
+        form = WelcomeProfileForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            if not getattr(request.user, 'onboarding_complete', True):
+                request.user.onboarding_complete = True
+                request.user.save(update_fields=["onboarding_complete"])
+            dj_messages.success(request, "Profile saved.")
+            form = WelcomeProfileForm(instance=request.user)
+            return render(request, 'marketplace/welcome.html', {"form": form, "saved": True})
+    else:
+        form = WelcomeProfileForm(instance=request.user)
+
+    return render(request, 'marketplace/welcome.html', {"form": form})
 
 def user_public_profile(request, username):
     profile_user = get_object_or_404(CustomUser, username=username)
