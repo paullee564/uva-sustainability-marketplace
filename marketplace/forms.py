@@ -41,10 +41,14 @@ class CustomUserChangeForm(UserChangeForm):
 
 class WelcomeProfileForm(forms.ModelForm):
     looking_for = forms.MultipleChoiceField(
-        choices=Listing.CATEGORY_CHOICES, required=False, widget=forms.SelectMultiple
+        choices=Listing.CATEGORY_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
     )
     giving_away = forms.MultipleChoiceField(
-        choices=Listing.CATEGORY_CHOICES, required=False, widget=forms.SelectMultiple
+        choices=Listing.CATEGORY_CHOICES,
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
     )
 
     class Meta:
