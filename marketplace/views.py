@@ -121,13 +121,25 @@ def user_public_profile(request, username):
 
 @login_required
 def my_listings(request):
+    user = request.user
     query = request.GET.get('q', '')
-    listings = Listing.objects.filter(
-        Q(title__icontains=query) | Q(description__icontains=query)
-    ).filter(owner=request.user).order_by('-created_at') if query else Listing.objects.filter(owner=request.user).order_by('-created_at')
+    status_filter = request.GET.get('status')
+
+    listings = Listing.objects.filter(owner=user)
+    valid_statuses = [Listing.STATUS_AVAILABLE, Listing.STATUS_UNAVAILABLE, Listing.STATUS_FLAGGED]
+
+    if status_filter in valid_statuses:
+        listings = listings.filter(status=status_filter)
+
+    if query:
+        listings = listings.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        )   
+    listings = listings.order_by('-created_at')
     context = {
         'listings': listings,
         'query': query,
+        'status_filter': status_filter,
     }
     return render(request, 'marketplace/my_listings.html', context)
 
