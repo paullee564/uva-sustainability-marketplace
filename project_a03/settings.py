@@ -22,6 +22,10 @@ load_dotenv(BASE_DIR / '.env')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
+# ***** Note: Uncomment the following lines for production with HTTPS ******
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = True
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "django-insecure-8*wfb9)#dvysx=p1ne)h$3v8q(p&*xo@nxx_q&!1!u-im@_d=*"
 
@@ -31,12 +35,9 @@ DEBUG = True
 # ADD HEROKU APP URL HERE
 ALLOWED_HOSTS = ['localhost','127.0.0.1', 'cs-3240-a03-04435f33f31b.herokuapp.com']
 
-# Security settings (disable HTTPS redirect locally)
-if DEBUG:
-    SECURE_SSL_REDIRECT = False
-else:
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SECURE_SSL_REDIRECT = True
+CSRF_TRUSTED_ORIGINS = [
+    "https://cs-3240-a03-04435f33f31b.herokuapp.com",
+]
 
 AUTH_USER_MODEL = "marketplace.CustomUser" 
 

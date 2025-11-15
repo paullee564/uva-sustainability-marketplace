@@ -2,7 +2,7 @@
 # Source: Adapted from Django Channels documentation tutorial
 #   (channels.readthedocs.io/en/stable/tutorial/part_1.html)
 # Notes: Used the Websockets communication from this tutorial and added queries to create chats.
-
+# Now uses nicknames in chat unless no nicknames are provided.
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Message, CustomUser, Chat
@@ -24,27 +24,41 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     # Receive message from WebSocket
     async def receive(self, text_data):
-        text_data_json = json.loads(text_data)
+        data = json.loads(text_data)
 
-        # Store message
-        message = text_data_json["message"]
-        user_id = text_data_json["user_id"]
+        message = data["message"]
+        user_id = data["user_id"]
+
+        # Fetch user + chat
         user = await sync_to_async(CustomUser.objects.get)(id=user_id)
-        chat = await sync_to_async(Chat.objects.get)(id=self.scope["url_route"]["kwargs"]["chat_id"])
+        chat = await sync_to_async(Chat.objects.get)(id=self.room_name)
+
+        # Save message in DB
         await sync_to_async(Message.objects.create)(author=user, content=message, chat=chat)
-        user_first_name = user.first_name
-        
-        # Send message to room group
+
+        # Determine display name (nickname preferred)
+        user_display_name = user.nickname if user.nickname else user.first_name
+
+        # Send to WebSocket group
         await self.channel_layer.group_send(
-            self.room_group_name, {"type": "chat.message", "message": message, "user_first_name":user_first_name}
+            self.room_group_name,
+            {
+                "type": "chat.message",
+                "message": message,
+                "user_display_name": user_display_name
+            }
         )
         print("point1")
 
-    # Receive message from room group
+    # Receive message broadcasted from group
     async def chat_message(self, event):
         print("point2")
-        message = event["message"]
-        user_first_name = event["user_first_name"]
 
-        # Send message to WebSocket
-        await self.send(text_data=json.dumps({"message": message, "user_first_name":user_first_name}))
+        message = event["message"]
+        user_display_name = event["user_display_name"]
+
+        # Send JSON to browser
+        await self.send(text_data=json.dumps({
+            "message": message,
+            "user_display_name": user_display_name
+        }))

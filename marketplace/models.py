@@ -3,14 +3,41 @@ from django.contrib.auth.models import AbstractUser
 
 class CustomUser(AbstractUser):
     image = models.ImageField(upload_to='profile/', blank=True, null=True)
-    nickname = models.CharField(max_length=50, blank=True, default="")
-    bio = models.TextField(blank=True, default="")
-    looking_for = models.JSONField(blank=True, default=list)
-    giving_away = models.JSONField(blank=True, default=list)
-    onboarding_complete = models.BooleanField(default=True)
+    nickname = models.CharField(max_length=50, blank=True)
+    biography = models.TextField(blank=True)
+    
+    CATEGORY_CHOICES = [
+        ('furniture', 'Furniture'),
+        ('electronics', 'Electronics'),
+        ('clothes', 'Clothes'),
+        ('makeup', 'Makeup'),
+        ('books', 'Books'),
+        ('toys', 'Toys'),
+        ('tools', 'Tools'),
+        ('vehicles', 'Vehicles'),
+        ('real_estate', 'Real Estate'),
+        ('other', 'Other'),
+    ]
+    
+    giving_away = models.ManyToManyField('ListingCategory', related_name="giving_away", blank=True)
+    looking_for = models.ManyToManyField('ListingCategory', related_name="looking_for", blank=True)
+
+    def save(self, *args, **kwargs):
+        if not self.nickname:
+            self.nickname = f"{self.first_name} {self.last_name}".strip()
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.username
+        return self.nickname or self.username
+
+# Helper model for multi-select categories
+class ListingCategory(models.Model):
+    code = models.CharField(max_length=20, choices=CustomUser.CATEGORY_CHOICES, unique=True)
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name
+
 
 
 class Listing(models.Model):
