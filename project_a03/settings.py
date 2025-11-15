@@ -35,6 +35,10 @@ DEBUG = True
 # ADD HEROKU APP URL HERE
 ALLOWED_HOSTS = ['localhost','127.0.0.1', 'cs-3240-a03-04435f33f31b.herokuapp.com']
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://cs-3240-a03-04435f33f31b.herokuapp.com",
+]
+
 AUTH_USER_MODEL = "marketplace.CustomUser" 
 
 ASGI_APPLICATION = 'project_a03.asgi.application'
