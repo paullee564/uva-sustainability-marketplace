@@ -39,9 +39,13 @@ def post_login(request):
 @login_required
 def user_home(request):
     query = request.GET.get('q', '')
-    listings = Listing.objects.filter(
-        Q(title__icontains=query) | Q(description__icontains=query)
-    ).order_by('-created_at') if query else Listing.objects.all().order_by('-created_at')
+
+    listings = Listing.objects.filter(status=Listing.STATUS_AVAILABLE)
+    if(query):
+        listings = Listing.objects.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        )
+    listings = listings.order_by('-created_at')
 
     context = {
         'listings': listings,

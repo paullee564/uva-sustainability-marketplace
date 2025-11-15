@@ -81,7 +81,7 @@ class Listing(models.Model):
     last_updated = models.DateTimeField(auto_now=True)
     owner = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
     flagged_by = models.ManyToManyField(CustomUser, related_name="flagged_listings", blank=True)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_AVAILABLE)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_AVAILABLE)
 
     def __str__(self):
         return self.title
