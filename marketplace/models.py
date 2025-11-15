@@ -28,7 +28,7 @@ class CustomUser(AbstractUser):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return self.nickname or self.username
+        return self.nickname
 
 # Helper model for multi-select categories
 class ListingCategory(models.Model):

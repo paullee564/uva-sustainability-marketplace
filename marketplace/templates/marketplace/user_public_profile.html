@@ -20,8 +20,7 @@
         </div>
 
         <div class="profile-info">
-            <h1>{{ profile_user.first_name }} {{ profile_user.last_name }}</h1>
-            <p class="profile-detail"><strong>Nickname:</strong> {{ profile_user.nickname }}</p>
+            <h1>{{ profile_user.nickname }}</h1>
         </div>
     </div>
 
@@ -41,11 +40,6 @@
                         <h3><a href="{% url 'listing_detail' listing.id %}">{{ listing.title }}</a></h3>
                         <p><strong>Category:</strong> {{ listing.category }}</p>
                         <p><strong>Condition:</strong> {{ listing.condition }}</p>
-                        <p><strong>Owner:</strong> 
-                            <a href="{% url 'user_public_profile' listing.owner.username %}">
-                                {{ listing.owner.nickname }}
-                            </a>
-                        </p>
                         {% if listing.owner != user %}
                             <a href="{% url 'flag_listing' listing.id %}">
                                 {% if user in listing.flagged_by.all %}
