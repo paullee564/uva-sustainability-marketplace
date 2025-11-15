@@ -24,7 +24,7 @@
     <a href="{% url 'user_public_profile' listing.owner.nickname %}">{{ listing.owner.nickname }}</a>
   </p>
   {% if not is_owner %}
-        <a href="{% url 'create_chat' %}?user={{ listing.owner.id }}&listing={{ listing.id }}" class="btn">Request Item</a>
+        <a href="{% url 'create_chat' %}?user={{ listing.owner.id }}&listing={{ listing.id }}" class="btn btn-primary">Request Item</a>
     {% endif %}
 </div>
 {% endblock %}
