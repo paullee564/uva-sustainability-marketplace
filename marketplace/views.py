@@ -224,8 +224,20 @@ def my_chats(request):
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats)).order_by('-created_at')
     chats_by_me = chats.filter(created_by = request.user)
     chats_not_by_me = chats.exclude(created_by = request.user)
-    return render(request, 'marketplace/my_chats.html', {'chats_by_me':chats_by_me,
-                                                         'chats_not_by_me':chats_not_by_me})
+
+    # Create a map of {chat: list of other users in the chat}
+    other_user_chats = UserChat.objects.filter(chat__in=chats).exclude(user=request.user)
+    other_user_map = dict.fromkeys([chat.id for chat in chats], [])
+    for user_chat in other_user_chats:
+        other_user_map[user_chat.chat.id] = user_chat.user
+    
+    context = {
+        'chats_by_me':chats_by_me,
+        'chats_not_by_me':chats_not_by_me,
+        'other_user_map': other_user_map
+    }
+
+    return render(request, 'marketplace/my_chats.html', context)
 
 @login_required  
 def chat(request, chat_id):
