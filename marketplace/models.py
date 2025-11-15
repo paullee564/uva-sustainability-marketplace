@@ -4,7 +4,7 @@ from django.contrib.auth.models import AbstractUser
 class CustomUser(AbstractUser):
     image = models.ImageField(upload_to='profile/', blank=True, null=True)
     nickname = models.CharField(max_length=50, blank=True)
-    biography = models.TextField(blank=True)
+    biography = models.TextField(max_length=1000, blank=True)
     
     CATEGORY_CHOICES = [
         ('furniture', 'Furniture'),
