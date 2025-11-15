@@ -113,18 +113,15 @@ def welcome(request):
         return redirect('post_login')
 
     if request.method == 'POST':
-        form = WelcomeProfileForm(request.POST, request.FILES, instance=request.user)
+        form = CustomUserEditForm(request.POST, request.FILES, instance=request.user)
         if form.is_valid():
             form.save()
             if not getattr(request.user, 'onboarding_complete', True):
                 request.user.onboarding_complete = True
                 request.user.save(update_fields=["onboarding_complete"])
             dj_messages.success(request, "Profile saved.")
-            form = WelcomeProfileForm(instance=request.user)
-            return render(request, 'marketplace/welcome.html', {"form": form, "saved": True})
-    else:
-        form = WelcomeProfileForm(instance=request.user)
-
+                
+    form = CustomUserEditForm(instance=request.user)
     return render(request, 'marketplace/welcome.html', {"form": form})
 
 @login_required
