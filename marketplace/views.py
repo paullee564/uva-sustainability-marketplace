@@ -23,12 +23,19 @@ def home(request):
     return render(request, 'marketplace/home.html')
 
 def explore(request):
-    return render(request, 'marketplace/explore.html')
+    query = request.GET.get('q', '').strip()
+    listings = Listing.objects.all().order_by('-created_at')
+    if query:
+        listings = listings.filter(Q(title__icontains=query) | Q(description__icontains=query))
+    context = {
+        'listings': listings,
+        'query': query,
+    }
+    return render(request, 'marketplace/explore.html', context)
 
 @login_required
 def post_login(request):
     user = request.user
-    # First-time onboarding
     if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
         return redirect('welcome')
     if user.groups.filter(name='moderator').exists():
@@ -99,6 +106,12 @@ def listing_detail(request, listing_id):
     return render(request, 'marketplace/listing_detail.html', context)
 
 
+def public_listing_detail(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    context = {'listing': listing}
+    return render(request, 'marketplace/listing_detail_public.html', context)
+
+
 @login_required
 def user_profile(request):
     if request.method == 'POST':
@@ -123,7 +136,11 @@ def user_profile(request):
     
     return render(request, 'marketplace/user_profile.html', context)
 
-
+# AI Citation
+# Description: First-time user welcome page 
+# AI Use: Generated with ChatGPT on 2025-11-14.
+#   Prompt: " I want to create a 'first time user page' that detects first-time sign in (new gmail logging in that hasn't logged in before) and directs them to a welcome page. How can I do this?"
+# Notes: I was told to add a welcome view with the following code, and have an onboarding_complete field which checks if the user has completed signup before. 
 @login_required
 def welcome(request):
     if request.method == 'GET' and getattr(request.user, 'onboarding_complete', True):
