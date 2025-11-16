@@ -45,14 +45,26 @@ def post_login(request):
 def user_home(request):
     query = request.GET.get('q', '')
 
+    selected_categories = request.GET.getlist('category')
+    selected_conditions = request.GET.getlist('condition')
+
     listings = Listing.objects.filter(available=True)
-    if(query):
-        listings = Listing.objects.filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
-        )
-    listings = listings.order_by('-created_at')
+    
+    listings = listings.filter(
+        Q(title__icontains=query) | Q(description__icontains=query) | Q(owner__nickname__icontains=query)
+    ).order_by('-created_at') if query else listings.order_by('-created_at')
+
+    if selected_categories:
+        listings = listings.filter(category__in=selected_categories)
+
+    if selected_conditions:
+        listings = listings.filter(condition__in=selected_conditions)
 
     context = {
+        'category_choices': Listing.CATEGORY_CHOICES,
+        'condition_choices': Listing.CONDITION_CHOICES,
+        'selected_categories': selected_categories,
+        'selected_conditions': selected_conditions,
         'listings': listings,
         'query': query,
     }
