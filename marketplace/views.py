@@ -45,7 +45,7 @@ def post_login(request):
 def user_home(request):
     query = request.GET.get('q', '')
 
-    listings = Listing.objects.filter(status=Listing.STATUS_AVAILABLE)
+    listings = Listing.objects.filter(available=True)
     if(query):
         listings = Listing.objects.filter(
             Q(title__icontains=query) | Q(description__icontains=query)
@@ -172,7 +172,6 @@ def my_listings(request):
         listings = listings.filter(
             Q(title__icontains=query) | Q(description__icontains=query)
         )   
-    print(available)
     listings = listings.order_by('-created_at')
     context = {
         'listings': listings,
@@ -355,6 +354,6 @@ def accept_listing_request(request, pk):
         dj_messages.error(request, "You do not have permission to accept this listing request.")
         return redirect('my_chats')
 
-    listing.status = Listing.STATUS_UNAVAILABLE
+    listing.available = False
     listing.save()
     return redirect('my_chats')
