@@ -27,6 +27,7 @@ urlpatterns = [
 
     # Messaging
     path('my-chats/', views.my_chats, name="my_chats"),
+    path('my-chats/create-custom-chat', views.create_custom_chat, name="create_custom_chat"),
     path('chat/<int:chat_id>/', views.chat, name='chat'),
     path('create-chat/', views.create_chat, name='create_chat'),
 ]
