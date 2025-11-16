@@ -416,7 +416,7 @@ def moderator_user_list(request):
 @moderator_required
 @require_POST
 def toggle_user_suspension(request, user_id):
-    user_to_suspend = get_object_or_404(CustomUser, user_id=user_id)
+    user_to_suspend = get_object_or_404(CustomUser, id=user_id)
     user_to_suspend.is_suspended = not user_to_suspend.is_suspended
     user_to_suspend.save()
     
