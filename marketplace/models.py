@@ -64,16 +64,6 @@ class Listing(models.Model):
         ('broken', 'Broken'),
     ]
 
-    STATUS_AVAILABLE = 'available'
-    STATUS_UNAVAILABLE = 'unavailable'
-    STATUS_FLAGGED = 'flagged'
-
-    STATUS_CHOICES = [
-        (STATUS_AVAILABLE, 'Available'),
-        (STATUS_UNAVAILABLE, 'Unavailable'),    
-        (STATUS_FLAGGED, 'Flagged')
-    ]
-
     title = models.CharField(max_length=100)
     description = models.TextField()
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
@@ -83,7 +73,7 @@ class Listing(models.Model):
     last_updated = models.DateTimeField(auto_now=True)
     owner = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
     flagged_by = models.ManyToManyField(CustomUser, related_name="flagged_listings", blank=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_AVAILABLE)
+    available = models.BooleanField()
 
     def __str__(self):
         return self.title
