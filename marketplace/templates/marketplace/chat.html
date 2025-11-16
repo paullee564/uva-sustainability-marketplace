@@ -16,10 +16,8 @@ Notes: Used the Websockets communication and HTML from this tutorial.
 <section>
   <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
   <!-- Load existing messages  -->
-  <textarea id="chat-log" cols="100" rows="20" readonly> {% for message in messages %}
-    {{ message.author.nickname }}: {{ message.content }}
-    {% endfor %}
-  </textarea>
+  <textarea id="chat-log" cols="100" rows="20" readonly>{% for message in messages %}
+{{ message.author.nickname }}: {{ message.content }}{% endfor %}</textarea>
   <div class="message_input_container">
     <input id="chat-message-input" class="message_input" type="text" size="100">
     <input id="chat-message-submit" type="submit" class="btn btn-secondary" t zype="button" value="Send">
