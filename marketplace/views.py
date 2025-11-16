@@ -315,6 +315,9 @@ def create_chat(request):
     listing_id = request.GET.get("listing")
     listing = Listing.objects.get(id=listing_id)
 
+    if (not listing.available):
+        redirect(request.META.get('HTTP_REFERER'))
+
     # Check if chat already exists
     existing_chats = Chat.objects.filter(listing = listing_id) # Check that there are chats with this listing
     if (existing_chats):
