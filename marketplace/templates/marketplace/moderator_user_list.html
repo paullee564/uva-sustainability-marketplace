@@ -1,5 +1,18 @@
 {% extends 'marketplace/base_moderator.html' %} 
 {% block content %}
+
+<style>
+th, td {
+    padding: 6px;
+    padding-right: 20px;
+}
+
+tr {
+    text-align: left;
+}
+
+</style>
+
 <h2>Moderator User Management</h2>
 
 <p>Displays all non-moderator users for management actions.</p>
@@ -18,7 +31,7 @@
         <tr>
             <td>{{ user_obj.username }}</td>
             <td>{{ user_obj.email }}</td>
-            <td>
+            <td style="width: 120px;">
                 {% if user_obj.is_suspended %}
                     <span style="color: red; font-weight: bold;">SUSPENDED</span>
                 {% else %}
@@ -29,7 +42,7 @@
                 <form method="POST" action="{% url 'toggle_user_suspension' user_obj.id %}">
                     {% csrf_token %}
                     <button type="submit" class="btn 
-                        {% if user_obj.is_suspended %}btn-success{% else %}btn-danger{% endif %}">
+                        {% if user_obj.is_suspended %}btn-primary{% else %}btn-delete{% endif %}">
                         {% if user_obj.is_suspended %}UNSUSPEND{% else %}SUSPEND{% endif %}
                     </button>
                 </form>
