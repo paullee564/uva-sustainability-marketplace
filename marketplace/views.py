@@ -320,6 +320,10 @@ def create_chat(request):
     if (existing_chats):
         user_chat = UserChat.objects.filter(user = request.user.id, chat__in = existing_chats)
         if (user_chat): # Check that this user has the chat
+            chat = user_chat.first().chat
+            if (not chat.active):
+                chat.active = True
+                chat.save(update_fields=["active"])
             return redirect(f'/chat/{user_chat.first().chat.id}/')
 
     # Chat does not already exist
