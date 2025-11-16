@@ -27,6 +27,15 @@ def moderator_required(view_func):
         return redirect('home') 
     return wrapper
 
+def not_suspended(view_func):
+    def wrapper(request, *args, **kwargs):
+        if (request.user.is_suspended):
+            logout(request)
+            return redirect('home')
+        else:
+            return view_func(request, *args, **kwargs)
+    return wrapper
+
 def home(request):
     return render(request, 'marketplace/home.html')
 
@@ -42,14 +51,10 @@ def explore(request):
     return render(request, 'marketplace/explore.html', context)
 
 @login_required
+@not_suspended
 def post_login(request):
     user = request.user
 
-    if user.is_suspended:
-        list(dj_messages.get_messages(request))  # Clear existing messages
-        logout(request)
-        dj_messages.error(request, "Your account has been suspended.")
-        return redirect('home')
     # First-time onboarding
     if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
         return redirect('welcome')
@@ -64,6 +69,7 @@ def post_login(request):
         return redirect('home')
 
 @login_required
+@not_suspended
 def user_home(request):
     query = request.GET.get('q', '')
 
@@ -99,6 +105,7 @@ def moderator_home(request):
     return render(request, 'marketplace/moderator_home.html')
 
 @login_required
+@not_suspended
 def add_listing(request):
     redirect_url = request.GET.get("redirect")  
 
@@ -116,6 +123,7 @@ def add_listing(request):
     return render(request, f'marketplace/add_listing.html', {'form': form, 'base_template': base_template})
 
 @login_required
+@not_suspended
 def listing_detail(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
     context = {'listing': listing, 'is_owner': listing.owner.id == request.user.id}
@@ -129,6 +137,7 @@ def public_listing_detail(request, listing_id):
 
 
 @login_required
+@not_suspended
 def user_profile(request):
     if request.method == 'POST':
         form = CustomUserEditForm(request.POST, request.FILES, instance=request.user)
@@ -158,6 +167,7 @@ def user_profile(request):
 #   Prompt: " I want to create a 'first time user page' that detects first-time sign in (new gmail logging in that hasn't logged in before) and directs them to a welcome page. How can I do this?"
 # Notes: I was told to add a welcome view with the following code, and have an onboarding_complete field which checks if the user has completed signup before. 
 @login_required
+@not_suspended
 def welcome(request):
     if request.method == 'GET' and getattr(request.user, 'onboarding_complete', True):
         return redirect('post_login')
@@ -175,6 +185,7 @@ def welcome(request):
     return render(request, 'marketplace/welcome.html', {"form": form})
 
 @login_required
+@not_suspended
 def delete_account(request):
     if request.method == 'POST':
         request.user.delete()
@@ -182,6 +193,8 @@ def delete_account(request):
         
     return render(request, 'marketplace/delete_account_confirm.html')
 
+@login_required
+@not_suspended
 def user_public_profile(request, user_id):
     profile_user = get_object_or_404(CustomUser, id=user_id)
     user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
@@ -196,6 +209,7 @@ def user_public_profile(request, user_id):
     return render(request, 'marketplace/user_public_profile.html', context)
 
 @login_required
+@not_suspended
 def my_listings(request):
     user = request.user
     query = request.GET.get('q', '')
@@ -240,6 +254,7 @@ def mod_listings(request):
     return render(request, 'marketplace/moderator_listings.html', context)
 
 @login_required
+@not_suspended
 def edit_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
@@ -264,6 +279,7 @@ def edit_listing(request, listing_id):
     return render(request, 'marketplace/edit_listing.html', context)
 
 @login_required
+@not_suspended
 def delete_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
@@ -288,6 +304,7 @@ def delete_listing(request, listing_id):
     return render(request, 'marketplace/delete_confirmation.html', context)
 
 @login_required
+@not_suspended
 def delete_selected(request):
     if request.method == "POST":
 
@@ -313,7 +330,8 @@ def delete_selected(request):
         
     return HttpResponseForbidden("Invalid request")
 
-@login_required  
+@login_required 
+@not_suspended 
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
@@ -334,7 +352,8 @@ def my_chats(request):
 
     return render(request, 'marketplace/my_chats.html', context)
 
-@login_required  
+@login_required
+@not_suspended  
 def chat(request, chat_id):
     chat = Chat.objects.get(id=chat_id)
 
@@ -354,6 +373,7 @@ def chat(request, chat_id):
     return render(request, 'marketplace/chat.html', context)
 
 @login_required
+@not_suspended
 def create_chat(request):
     other_user_id = request.GET.get("user")
     other_user = CustomUser.objects.get(id=other_user_id)
@@ -383,6 +403,7 @@ def create_chat(request):
     return redirect(f'/chat/{new_chat.id}/')
 
 @login_required
+@not_suspended
 def flag_listing(request, listing_id):
     # Flags or unflags a listing
     listing = get_object_or_404(Listing, id=listing_id)
@@ -424,6 +445,7 @@ def toggle_user_suspension(request, user_id):
 
 @login_required
 @require_POST
+@not_suspended
 def accept_listing_request(request, listing_id):
     listing = get_object_or_404(Listing,id=listing_id)
     if listing.owner != request.user:
@@ -441,6 +463,7 @@ def accept_listing_request(request, listing_id):
 
 @login_required
 @require_POST
+@not_suspended
 def cancel_listing_request(request, chat_id):
     chat = get_object_or_404(Chat,id=chat_id)
     chat.active = False
