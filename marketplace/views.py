@@ -270,9 +270,7 @@ def delete_selected(request):
 @login_required  
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
-    chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats)).order_by('-created_at')
-    available_listings = Listing.objects.filter(available=True) # Only show chats with available listings
-    chats = chats.filter(listing__in=available_listings)
+    chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
     chats_by_me = chats.filter(created_by = request.user)
     chats_not_by_me = chats.exclude(created_by = request.user)
 
@@ -301,7 +299,13 @@ def chat(request, chat_id):
     
     messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
 
-    return render(request, 'marketplace/chat.html', {'chat': chat, 'user':request.user, 'messages':messages})
+    context = {
+        'chat': chat, 
+        'user':request.user, 
+        'messages':messages,
+    }
+
+    return render(request, 'marketplace/chat.html', context)
 
 @login_required
 def create_chat(request):
@@ -353,4 +357,18 @@ def accept_listing_request(request, listing_id):
     else:
         listing.available = False
         listing.save(update_fields=["available"])
+
+        chats = Chat.objects.filter(listing=listing, active=True)
+        for chat in chats:
+            chat.active = False
+            chat.save(update_fields=["active"])
+
+    return redirect('my_chats')
+
+@login_required
+@require_POST
+def cancel_listing_request(request, chat_id):
+    chat = get_object_or_404(Chat,id=chat_id)
+    chat.active = False
+    chat.save(update_fields=["active"])
     return redirect('my_chats')
