@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
 from django.contrib import messages as dj_messages
-from .models import Listing, Message, Chat, UserChat, CustomUser
+from .models import Listing, Message, Chat, UserChat, CustomUser, Notification
 from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
 from django.http import HttpResponseForbidden
 from django.contrib.auth import get_user_model, logout
@@ -406,3 +406,21 @@ def toggle_user_suspension(request, username):
     
     return redirect('moderator_user_list')
 
+@login_required
+def notifications_list(request):
+    unread_notifications = Notification.objects.filter(recipient= request.user, is_read=False).order_by('-created_at')
+    all_notifications = Notification.objects.filter(recipient= request.user).order_by('-created_at')[:20]
+
+    context = {
+        'unread_notifications': unread_notifications,
+        'all_notifications': all_notifications,
+        'unread_count': unread_notifications.count(),
+    }
+    return render(request, 'marketplace/notifications_list.html', context)
+
+@login_required
+def mark_notification_read(request, pk):
+    notification = get_object_or_404(Notification, pk=pk, recipient=request.user)
+    notification.is_read = True
+    notification.save()
+    return redirect('notifications_list')

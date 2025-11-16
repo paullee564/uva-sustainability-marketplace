@@ -23,7 +23,8 @@ urlpatterns = [
     path('listing/<int:chat_id>/cancel/', views.cancel_listing_request, name='cancel_listing_request'),
     path('moderator/users/', views.moderator_user_list, name='moderator_user_list'),
     path('moderator/suspend/<str:username>/', views.toggle_user_suspension, name='toggle_user_suspension'),
-
+    path('notifications/', views.notifications_list, name='notifications_list'),
+    path('notifications/read/<int:pk>/', views.mark_notification_read, name='mark_notification_read'),
     # Messaging
     path('my-chats/', views.my_chats, name="my_chats"),
     path('chat/<int:chat_id>/', views.chat, name='chat'),
