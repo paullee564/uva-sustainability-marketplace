@@ -24,7 +24,15 @@ def home(request):
     return render(request, 'marketplace/home.html')
 
 def explore(request):
-    return render(request, 'marketplace/explore.html')
+    query = request.GET.get('q', '').strip()
+    listings = Listing.objects.all().order_by('-created_at')
+    if query:
+        listings = listings.filter(Q(title__icontains=query) | Q(description__icontains=query))
+    context = {
+        'listings': listings,
+        'query': query,
+    }
+    return render(request, 'marketplace/explore.html', context)
 
 @login_required
 def post_login(request):
@@ -52,14 +60,26 @@ def post_login(request):
 def user_home(request):
     query = request.GET.get('q', '')
 
+    selected_categories = request.GET.getlist('category')
+    selected_conditions = request.GET.getlist('condition')
+
     listings = Listing.objects.filter(available=True)
-    if(query):
-        listings = Listing.objects.filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
-        )
-    listings = listings.order_by('-created_at')
+    
+    listings = listings.filter(
+        Q(title__icontains=query) | Q(description__icontains=query) | Q(owner__nickname__icontains=query)
+    ).order_by('-created_at') if query else listings.order_by('-created_at')
+
+    if selected_categories:
+        listings = listings.filter(category__in=selected_categories)
+
+    if selected_conditions:
+        listings = listings.filter(condition__in=selected_conditions)
 
     context = {
+        'category_choices': Listing.CATEGORY_CHOICES,
+        'condition_choices': Listing.CONDITION_CHOICES,
+        'selected_categories': selected_categories,
+        'selected_conditions': selected_conditions,
         'listings': listings,
         'query': query,
     }
@@ -94,6 +114,12 @@ def listing_detail(request, listing_id):
     return render(request, 'marketplace/listing_detail.html', context)
 
 
+def public_listing_detail(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    context = {'listing': listing}
+    return render(request, 'marketplace/listing_detail_public.html', context)
+
+
 @login_required
 def user_profile(request):
     if request.method == 'POST':
@@ -118,7 +144,11 @@ def user_profile(request):
     
     return render(request, 'marketplace/user_profile.html', context)
 
-
+# AI Citation
+# Description: First-time user welcome page 
+# AI Use: Generated with ChatGPT on 2025-11-14.
+#   Prompt: " I want to create a 'first time user page' that detects first-time sign in (new gmail logging in that hasn't logged in before) and directs them to a welcome page. How can I do this?"
+# Notes: I was told to add a welcome view with the following code, and have an onboarding_complete field which checks if the user has completed signup before. 
 @login_required
 def welcome(request):
     if request.method == 'GET' and getattr(request.user, 'onboarding_complete', True):
@@ -322,11 +352,18 @@ def create_chat(request):
     listing_id = request.GET.get("listing")
     listing = Listing.objects.get(id=listing_id)
 
+    if (not listing.available):
+        redirect(request.META.get('HTTP_REFERER'))
+
     # Check if chat already exists
     existing_chats = Chat.objects.filter(listing = listing_id) # Check that there are chats with this listing
     if (existing_chats):
         user_chat = UserChat.objects.filter(user = request.user.id, chat__in = existing_chats)
         if (user_chat): # Check that this user has the chat
+            chat = user_chat.first().chat
+            if (not chat.active):
+                chat.active = True
+                chat.save(update_fields=["active"])
             return redirect(f'/chat/{user_chat.first().chat.id}/')
 
     # Chat does not already exist

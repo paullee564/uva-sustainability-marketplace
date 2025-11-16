@@ -8,14 +8,35 @@
 {% block content %}
 <section class="user-home">
     <h2>Explore Listings</h2>
-    
+    <form method="GET">
+        <div class="actions-bar">
+            <input type="search" name="q" class="search-container" placeholder="Search listings..." value="{{ query }}">
+
+            <label>Categories:</label>
+            <div class="checkbox-scroll">
+                {% for key, label in category_choices %}
+                <label class="checkbox-item">
+                    <input type="checkbox" name="category" value="{{ key }}" {% if key in selected_categories %}checked{% endif %}>
+                    {{ label }}
+                </label>
+                {% endfor %}
+            </div>
+
+            <label>Conditions:</label>
+            <div class="checkbox-scroll">
+                {% for key, label in condition_choices %}
+                <label class="checkbox-item">
+                    <input type="checkbox" name="condition" value="{{ key }}" {% if key in selected_conditions %}checked{% endif %}>
+                    {{ label }}
+                </label>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
     <div class="actions-bar">
         <a href="{% url 'add_listing' %}?redirect=user_home" class="btn btn-primary">Create Listing</a>
-        
-        <form method="GET" class="search-container">
-            <input type="search" name="q" placeholder="Search listings..." value="{{ query }}">
-            <button type="submit" class="btn btn-primary">Search</button>
-        </form>
     </div>
     
     <div class="listings-grid">

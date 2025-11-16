@@ -31,8 +31,6 @@ class CustomUserEditForm(forms.ModelForm):
             "looking_for": forms.CheckboxSelectMultiple(),
         }
 
-
-# These are for CustomUser setup
 class CustomUserCreationForm(UserCreationForm):
     class Meta:
         model = CustomUser
@@ -60,11 +58,15 @@ class WelcomeProfileForm(forms.ModelForm):
         model = CustomUser
         fields = ["first_name", "last_name", "nickname", "biography", "looking_for", "giving_away", "image"]
 
+    # AI Citation
+    # Description: First-time profile setup: uneditable name from Google login
+    # AI Use: Generated with GitHub Copilot on 2025-11-14.
+    #   Prompt: “For the profile setup, the first name and last name should be the same as the google account used to log in and cannot be changed by the user. How can I do this?”
+    # Notes: Copilot generated the code below. I understand it displays first_name and last_name as read only values populated by Django allauth from Google, preventing edits in signup
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # First/last name are populated from Google and are read-only in welcome flow
         self.fields["first_name"].disabled = True
         self.fields["last_name"].disabled = True
         self.fields["first_name"].required = False
         self.fields["last_name"].required = False
-        # No manual initialization needed; ModelForm handles M2M initial values
+

@@ -5,7 +5,6 @@ class CustomUser(AbstractUser):
     image = models.ImageField(upload_to='profile/', blank=True, null=True)
     nickname = models.CharField(max_length=50, blank=True, null=True)
     biography = models.TextField(max_length=1000, blank=True, null=True)
-    # Marks whether the user finished the welcome flow
     onboarding_complete = models.BooleanField(default=True, null=True)
     is_suspended = models.BooleanField(default=False)
     
@@ -33,7 +32,6 @@ class CustomUser(AbstractUser):
     def __str__(self):
         return self.nickname
 
-# Helper model for multi-select categories
 class ListingCategory(models.Model):
     code = models.CharField(max_length=20, choices=CustomUser.CATEGORY_CHOICES, unique=True)
     name = models.CharField(max_length=50)
