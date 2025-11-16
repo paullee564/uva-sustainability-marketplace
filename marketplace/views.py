@@ -334,6 +334,12 @@ def create_chat(request):
     UserChat.objects.create(user = other_user, chat = new_chat)
     UserChat.objects.create(user = request.user, chat = new_chat)
 
+    Notification.objects.create(
+        recipient=other_user,
+        type='item_request',
+        related_id=new_chat.id,
+        message=f"{request.user.username} has requested your listing '{listing.title}'."
+    )
     return redirect(f'/chat/{new_chat.id}/')
 
 @login_required
