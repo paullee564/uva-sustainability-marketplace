@@ -376,6 +376,15 @@ def accept_listing_request(request, listing_id):
             chat.active = False
             chat.save(update_fields=["active"])
 
+            buyer = chat.created_by
+            if buyer != request.user:
+                Notification.objects.create(
+                    recipient=buyer,
+                    type='request_approved',
+                    related_id=listing.id,
+                    message=f"Your request for the listing '{listing.title}' has been approved by {request.user.username}."
+                )
+
     return redirect('my_chats')
 
 @login_required
@@ -430,3 +439,24 @@ def mark_notification_read(request, pk):
     notification.is_read = True
     notification.save()
     return redirect('notifications_list')
+
+def send_message(request, chat_id):
+    chat = get_object_or_404(Chat, id=chat_id)
+    content = request.POST.get('content', '')
+
+    allowed_user_ids = UserChat.objects.filter(chat = chat).values_list("user", flat=True)
+    if request.user.id not in allowed_user_ids or not content or not chat.active:
+        return redirect('chat', chat_id=chat_id)
+    
+    Message.objects.create(chat=chat, author=request.user, content=content)
+
+    other_user_chat = chat.userchat_set.exclude(user=request.user).first()
+    if other_user_chat:
+        recipient = other_user_chat.user
+        Notification.objects.create(
+            recipient=recipient,
+            type='new_message',
+            related_id=chat.id,
+            message=f"New message from {request.user.username} in chat for listing {chat.listing.title}."
+        )
+    return redirect('chat', chat_id=chat_id)
