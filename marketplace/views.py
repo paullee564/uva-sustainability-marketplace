@@ -10,19 +10,19 @@ from django.http import HttpResponseForbidden
 from django.contrib.auth import logout
 from django.views.decorators.http import require_POST
 
-def __is_moderator(request):
-    return request.user.groups.filter(name="moderator").exists()
+def __is_moderator(user):
+    return user.groups.filter(name="moderator").exists()
 
-def __get_base_template(request):
+def __get_base_template(user):
     # Used for pages that can be accessed by both moderator or user
-    if (__is_moderator(request)):
+    if (__is_moderator(user)):
         return "marketplace/base_moderator.html"
     else:
         return "marketplace/base_user.html"
     
 def moderator_required(view_func):
     def wrapper(request, *args, **kwargs):
-        if request.user.is_authenticated and __is_moderator(request): 
+        if request.user.is_authenticated and __is_moderator(request.user): 
             return view_func(request, *args, **kwargs)
         return redirect('home') 
     return wrapper
@@ -53,7 +53,7 @@ def post_login(request):
     # First-time onboarding
     if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
         return redirect('welcome')
-    if user.groups.filter(name='moderator').exists():
+    if __is_moderator(request.user):
         try:
             return redirect('moderator_home')
         except NoReverseMatch:
@@ -112,7 +112,7 @@ def add_listing(request):
     else:
         form = ListingForm()
 
-    base_template = __get_base_template(request)
+    base_template = __get_base_template(request.user)
     return render(request, f'marketplace/add_listing.html', {'form': form, 'base_template': base_template})
 
 @login_required
@@ -186,7 +186,7 @@ def user_public_profile(request, user_id):
     profile_user = get_object_or_404(CustomUser, id=user_id)
     user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
 
-    base_template = __get_base_template(request)
+    base_template = __get_base_template(request.user)
     context = {
         'profile_user': profile_user,
         'listings': user_listings,
@@ -243,7 +243,7 @@ def mod_listings(request):
 def edit_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
-    is_moderator = __is_moderator(request)
+    is_moderator = __is_moderator(request.user)
 
     if not is_moderator and listing.owner != request.user:
         return redirect("user_home")
@@ -267,7 +267,7 @@ def edit_listing(request, listing_id):
 def delete_listing(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
-    is_moderator = __is_moderator(request)
+    is_moderator = __is_moderator(request.user)
 
     if not is_moderator and listing.owner != request.user:
         return redirect("user_home")
@@ -297,7 +297,7 @@ def delete_selected(request):
         if not listings:
             return redirect(request.META.get('HTTP_REFERER'))
 
-        is_moderator = __is_moderator(request)
+        is_moderator = __is_moderator(request.user)
 
         if 'confirm' not in request.POST:
             return render(request, 'marketplace/delete_selected_confirm.html', {'listings': listings, 'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html', })
@@ -404,7 +404,11 @@ def flag_listing(request, listing_id):
 @login_required
 @moderator_required
 def moderator_user_list(request):
-    users = CustomUser.objects.exclude(pk=request.user.pk).order_by('username')
+    users = []
+    for user in CustomUser.objects.exclude(pk=request.user.pk, ).order_by('username'):
+        if not __is_moderator(user):
+            users.append(user)
+        
     context = {'users': users}
     return render(request, 'marketplace/moderator_user_list.html', context)
 
