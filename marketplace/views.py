@@ -57,7 +57,6 @@ def explore(request):
 def post_login(request):
     user = request.user
 
-
     if user.is_suspended:
         list(dj_messages.get_messages(request))  # Clear existing messages
         logout(request)
@@ -409,7 +408,7 @@ def create_chat(request):
     UserChat.objects.create(user = request.user, chat = new_chat)
 
     Notification.objects.create(
-        recipient=other_user,
+        user=other_user,
         type='item_request',
         related_id=new_chat.id,
         message=f"{request.user.username} has requested your listing '{listing.title}'."
@@ -476,7 +475,7 @@ def accept_listing_request(request, listing_id):
             buyer = chat.created_by
             if buyer != request.user:
                 Notification.objects.create(
-                    recipient=buyer,
+                    user=buyer,
                     type='request_approved',
                     related_id=listing.id,
                     message=f"Your request for the listing '{listing.title}' has been approved by {request.user.username}."
@@ -521,8 +520,8 @@ def toggle_user_suspension(request, username):
 
 @login_required
 def notifications_list(request):
-    unread_notifications = Notification.objects.filter(recipient= request.user, is_read=False).order_by('-created_at')
-    all_notifications = Notification.objects.filter(recipient= request.user).order_by('-created_at')[:20]
+    unread_notifications = Notification.objects.filter(user=request.user, is_read=False).order_by('-created_at')
+    all_notifications = Notification.objects.filter(user=request.user).order_by('-created_at')[:20]
 
     context = {
         'unread_notifications': unread_notifications,
@@ -533,7 +532,7 @@ def notifications_list(request):
 
 @login_required
 def mark_notification_read(request, pk):
-    notification = get_object_or_404(Notification, pk=pk, recipient=request.user)
+    notification = get_object_or_404(Notification, pk=pk, user=request.user)
     notification.is_read = True
     notification.save()
     return redirect('notifications_list')
@@ -550,9 +549,9 @@ def send_message(request, chat_id):
 
     other_user_chat = chat.userchat_set.exclude(user=request.user).first()
     if other_user_chat:
-        recipient = other_user_chat.user
+        recipient_user = other_user_chat.user
         Notification.objects.create(
-            recipient=recipient,
+            user=recipient_user,
             type='new_message',
             related_id=chat.id,
             message=f"New message from {request.user.username} in chat for listing {chat.listing.title}."
