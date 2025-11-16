@@ -45,20 +45,7 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
         <p class="chatbox">
           <a href="{% url 'chat' chat.id %}">Request for {{ chat.listing.title }}</a> | 
           <a href="{% url 'listing_detail' chat.listing.id %}">Listing Details</a> | 
-          Chat with <a href="{% url 'user_public_profile' chat.created_by.id %}">{{ chat.created_by.nickname }}</a> |
-          {% with listing=chat.listing %}
-              {% if listing.status == 'available' %}
-                  <form method="POST" action="{% url 'accept_listing_request' listing.pk %}">
-                      {% csrf_token %}
-                      <button type="submit" class="btn btn-success btn-small">
-                          Accept Item Request
-                      </button>
-                  </form>
-              {% else %}
-                  <span style="margin-left: 10px; color: #dc3545; font-weight: bold;">Unavailable</span>
-              {% endif %}
-          {% endwith %}
-        </p>
+          Chat with <a href="{% url 'user_public_profile' chat.created_by.id %}">{{ chat.created_by.nickname }}</a>
       {% empty %}
         <p>No chats yet! No one has requested your listings yet.</p>
       {% endfor %}

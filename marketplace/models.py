@@ -73,7 +73,7 @@ class Listing(models.Model):
     last_updated = models.DateTimeField(auto_now=True)
     owner = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
     flagged_by = models.ManyToManyField(CustomUser, related_name="flagged_listings", blank=True)
-    available = models.BooleanField()
+    available = models.BooleanField(default=True)
 
     def __str__(self):
         return self.title

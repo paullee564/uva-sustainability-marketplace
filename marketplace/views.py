@@ -154,23 +154,30 @@ def user_public_profile(request, user_id):
 def my_listings(request):
     user = request.user
     query = request.GET.get('q', '')
-    status_filter = request.GET.get('status')
+    available = request.GET.get('available')
+    
+    if (available==None or available=="True"): 
+        available = True
+    else:
+        available = False
 
-    listings = Listing.objects.filter(owner=user)
-    valid_statuses = [Listing.STATUS_AVAILABLE, Listing.STATUS_UNAVAILABLE, Listing.STATUS_FLAGGED]
+    listings = Listing.objects.filter(owner=user, available=True)
 
-    if status_filter in valid_statuses:
-        listings = listings.filter(status=status_filter)
+    # Availability filter
+    if (available == False):
+        listings = listings.filter(available=False)
 
+    # Search filter
     if query:
         listings = listings.filter(
             Q(title__icontains=query) | Q(description__icontains=query)
         )   
+    print(available)
     listings = listings.order_by('-created_at')
     context = {
         'listings': listings,
         'query': query,
-        'status_filter': status_filter,
+        'available': available,
     }
     return render(request, 'marketplace/my_listings.html', context)
 

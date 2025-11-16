@@ -5,7 +5,7 @@
 
 .actions-bar {
     display: flex;
-    justify-content: space-between;
+    justify-content: start;
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
@@ -16,7 +16,6 @@
     display: flex;
     align-items: center;
     white-space: nowrap;
-    margin-bottom: 10px;
 }
 
 .status-filter label {

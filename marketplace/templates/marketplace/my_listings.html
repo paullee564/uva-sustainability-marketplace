@@ -18,18 +18,16 @@
         <button type="submit" class="btn btn-primary">Search</button>
       </form>
   </div>
-  <div class="status-filter">
-      <label for="status-select">Status:</label>
-      <select id="status-select" onchange="window.location.href = this.value;" class="filter-select">
-          <option value="{% url 'my_listings' %}" {% if not status_filter %}selected{% endif %}>All Listings</option>
-          <option value="{% url 'my_listings' %}?status=available" {% if status_filter == 'available' %}selected{% endif %}>Available</option>
-          <option value="{% url 'my_listings' %}?status=unavailable" {% if status_filter == 'unavailable' %}selected{% endif %}>Unavailable</option>
-          <option value="{% url 'my_listings' %}?status=flagged" {% if status_filter == 'flagged' %}selected{% endif %}>Flagged</option>
-      </select>
-  </div>
   <form method="POST" action="{% url 'delete_selected' %}">
     {% csrf_token %}
     <div class="actions-bar">
+      <div class="status-filter">
+        <label for="status-select">Show Listings:</label>
+        <select id="status-select" onchange="window.location.href = this.value;" class="filter-select">
+            <option value="{% url 'my_listings' %}?available=True" {% if available %}selected{% endif %}>Available</option>
+            <option value="{% url 'my_listings' %}?available=False" {% if not available %}selected{% endif %}>Unavailable</option>
+        </select>
+      </div>
       <a href="{% url 'add_listing'%}?redirect=my_listings" class="btn btn-primary">Create Listing</a>
       <button type="submit" class="btn btn-delete">Delete Selected</button>
     </div>
