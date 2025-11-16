@@ -20,6 +20,20 @@ def __get_base_template(user):
     else:
         return "marketplace/base_user.html"
     
+def __get_non_moderator_users(current_user, exclude_self = True):
+    if (exclude_self):
+        users = CustomUser.objects.exclude(id = current_user.id)
+    else:
+        users = CustomUser.objects.all()
+    
+    non_moderator_users = []
+    
+    for user in users:
+        if (not __is_moderator(user)):
+            non_moderator_users.append(user)
+
+    return non_moderator_users
+    
 def moderator_required(view_func):
     def wrapper(request, *args, **kwargs):
         if request.user.is_authenticated and __is_moderator(request.user): 
@@ -335,22 +349,47 @@ def delete_selected(request):
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
-    chats_by_me = chats.filter(created_by = request.user)
-    chats_not_by_me = chats.exclude(created_by = request.user)
+    chats_by_me = chats.filter(created_by = request.user).exclude(listing__isnull=True)
+    chats_not_by_me = chats.exclude(created_by = request.user).exclude(listing__isnull=True)
+    users = __get_non_moderator_users(request.user, True)
+    custom_chats = Chat.objects.filter(listing__isnull=True)
 
     # Create a map of {chat: list of other users in the chat}
     other_user_chats = UserChat.objects.filter(chat__in=chats).exclude(user=request.user)
-    other_user_map = dict.fromkeys([chat.id for chat in chats], [])
+    other_user_map = {chat.id: [] for chat in chats}
+
     for user_chat in other_user_chats:
-        other_user_map[user_chat.chat.id] = user_chat.user
-    
+        other_user_map[user_chat.chat.id].append(user_chat.user)
+
     context = {
         'chats_by_me':chats_by_me,
         'chats_not_by_me':chats_not_by_me,
-        'other_user_map': other_user_map
+        'custom_chats':custom_chats,
+        'other_user_map': other_user_map,
+        'users': users,
     }
 
     return render(request, 'marketplace/my_chats.html', context)
+
+@require_POST
+@login_required
+@not_suspended
+def create_custom_chat(request):
+    selected_user_ids = request.POST.getlist('selected_user_ids')
+    chat_name = request.POST.get('chat-name-input')
+    print("name",chat_name)
+
+    if (len(selected_user_ids) == 0 or chat_name == None):
+        return redirect('my_chats')
+
+    # Create chat
+    new_chat = Chat.objects.create(created_by = request.user, custom_chat_name=chat_name) # no listing
+    UserChat.objects.create(user = request.user, chat = new_chat)
+
+    for user_id in selected_user_ids:
+        UserChat.objects.create(user = CustomUser.objects.get(id=user_id), chat = new_chat)
+
+    return redirect('my_chats')
 
 @login_required
 @not_suspended  
@@ -425,12 +464,7 @@ def flag_listing(request, listing_id):
 @login_required
 @moderator_required
 def moderator_user_list(request):
-    users = []
-    for user in CustomUser.objects.exclude(pk=request.user.pk, ).order_by('username'):
-        if not __is_moderator(user):
-            users.append(user)
-        
-    context = {'users': users}
+    context = {'users': __get_non_moderator_users(request.user, True)}
     return render(request, 'marketplace/moderator_user_list.html', context)
 
 @login_required

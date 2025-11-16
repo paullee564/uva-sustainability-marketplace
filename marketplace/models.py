@@ -80,8 +80,9 @@ class Listing(models.Model):
 class Chat(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
-    listing = models.ForeignKey('Listing', on_delete=models.CASCADE)
+    listing = models.ForeignKey('Listing', blank=True, null=True, on_delete=models.CASCADE)
     active = models.BooleanField(default=True)
+    custom_chat_name = models.CharField(max_length = 70, blank=True, null=True)
 
     def __str__(self):
         return f"{self.id}"

@@ -14,8 +14,13 @@ Notes: Used the Websockets communication and HTML from this tutorial.
 
 {% block content %}
 <section>
-  <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
-  <!-- Load existing messages  -->
+  {% if chat.listing %}
+    <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
+  {% else %}
+    <h2>{{ chat.custom_chat_name }}</h2>
+  {% endif %}
+
+    <!-- Load existing messages  -->
   <textarea id="chat-log" cols="100" rows="20" readonly>{% for message in messages %}
 {{ message.author.nickname }}: {{ message.content }}{% endfor %}</textarea>
   <div class="message_input_container">
@@ -23,27 +28,29 @@ Notes: Used the Websockets communication and HTML from this tutorial.
     <input id="chat-message-submit" type="submit" class="btn btn-secondary" t zype="button" value="Send">
   </div>
 
-<div style="margin-bottom: 10px;">
-  {% if not chat.created_by == user %}
-  <form method="POST" action="{% url 'accept_listing_request' chat.listing.id %}">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-primary" 
-    onclick="return confirm('Are you sure you want to accept this item request? This will mark the listing as unavailable and close all item list request chats for this item.');">
-        Accept Item Request
-    </button>
-  </form>
-  {% endif %}
-</div>
+  {% if chat.listing %}
+    <div style="margin-bottom: 10px;">
+      {% if not chat.created_by == user %}
+      <form method="POST" action="{% url 'accept_listing_request' chat.listing.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary" 
+        onclick="return confirm('Are you sure you want to accept this item request? This will mark the listing as unavailable and close all item list request chats for this item.');">
+            Accept Item Request
+        </button>
+      </form>
+      {% endif %}
+    </div>
 
-<div style="margin-bottom: 10px;">
-  <form method="POST" action="{% url 'cancel_listing_request' chat.id %}">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-delete" 
-    onclick="return confirm('Are you sure you want to cancel this item request? This will close the chat.');">
-        Cancel Item Request
-    </button>
-  </form>
-</div>
+    <div style="margin-bottom: 10px;">
+      <form method="POST" action="{% url 'cancel_listing_request' chat.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-delete" 
+        onclick="return confirm('Are you sure you want to cancel this item request? This will close the chat.');">
+            Cancel Item Request
+        </button>
+      </form>
+    </div>
+  {% endif %}
 
   <script>
     const textarea = document.querySelector('#chat-log');
