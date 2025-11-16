@@ -7,6 +7,7 @@ from django.contrib import messages as dj_messages
 from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
 from django.http import HttpResponseForbidden
+from django.contrib.auth import get_user_model, logout
 from django.views.decorators.http import require_POST
 
 def __is_moderator(request):
@@ -28,6 +29,12 @@ def explore(request):
 @login_required
 def post_login(request):
     user = request.user
+
+    if user.is_suspended:
+        list(dj_messages.get_messages(request))  # Clear existing messages
+        logout(request)
+        dj_messages.error(request, "Your account has been suspended.")
+        return redirect('home')
     # First-time onboarding
     if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
         return redirect('welcome')
@@ -372,3 +379,30 @@ def cancel_listing_request(request, chat_id):
     chat.active = False
     chat.save(update_fields=["active"])
     return redirect('my_chats')
+
+User = get_user_model()
+
+def moderator_required(view_func):
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_authenticated and request.user.is_staff: 
+            return view_func(request, *args, **kwargs)
+        return redirect('user_home') 
+    return wrapper
+
+@login_required
+@moderator_required
+def moderator_user_list(request):
+    users = User.objects.exclude(pk=request.user.pk).order_by('username')
+    context = {'users': users}
+    return render(request, 'marketplace/moderator_user_list.html', context)
+
+@login_required
+@moderator_required
+@require_POST
+def toggle_user_suspension(request, username):
+    user_to_suspend = get_object_or_404(User, username=username)
+    user_to_suspend.is_suspended = not user_to_suspend.is_suspended
+    user_to_suspend.save()
+    
+    return redirect('moderator_user_list')
+
