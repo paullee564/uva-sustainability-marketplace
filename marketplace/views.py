@@ -19,6 +19,13 @@ def __get_base_template(request):
         return "marketplace/base_moderator.html"
     else:
         return "marketplace/base_user.html"
+    
+def moderator_required(view_func):
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_authenticated and __is_moderator(request): 
+            return view_func(request, *args, **kwargs)
+        return redirect('home') 
+    return wrapper
 
 def home(request):
     return render(request, 'marketplace/home.html')
@@ -86,6 +93,7 @@ def user_home(request):
     return render(request, 'marketplace/user_home.html', context)
 
 @login_required
+@moderator_required
 def moderator_home(request):
     """Moderator's home page"""
     return render(request, 'marketplace/moderator_home.html')
@@ -214,6 +222,7 @@ def my_listings(request):
     return render(request, 'marketplace/my_listings.html', context)
 
 @login_required
+@moderator_required
 def mod_listings(request):
     query = request.GET.get('q', '')
     listings = Listing.objects.filter(
@@ -391,13 +400,6 @@ def flag_listing(request, listing_id):
         listing.save()
 
     return redirect(request.META.get('HTTP_REFERER'))
-
-def moderator_required(view_func):
-    def wrapper(request, *args, **kwargs):
-        if request.user.is_authenticated and request.user.is_staff: 
-            return view_func(request, *args, **kwargs)
-        return redirect('user_home') 
-    return wrapper
 
 @login_required
 @moderator_required
