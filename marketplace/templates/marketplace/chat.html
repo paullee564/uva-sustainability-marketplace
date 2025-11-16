@@ -23,10 +23,13 @@ Notes: Used the Websockets communication and HTML from this tutorial.
     <!-- Load existing messages  -->
   <textarea id="chat-log" cols="100" rows="20" readonly>{% for message in messages %}
 {{ message.author.nickname }}: {{ message.content }}{% endfor %}</textarea>
-  <div class="message_input_container">
-    <input id="chat-message-input" class="message_input" type="text" size="100">
-    <input id="chat-message-submit" type="submit" class="btn btn-secondary" t zype="button" value="Send">
-  </div>
+  <form method="POST" action="{% url 'send_message' chat.id %}">
+      {% csrf_token %}
+      <div class="message_input_container">
+          <input name="content" class="message_input" type="text" size="100" placeholder="Type a message...">
+          <button type="submit" class="btn btn-secondary" value="Send">Send</button>
+      </div>
+  </form>
 
   {% if chat.listing %}
     <div style="margin-bottom: 10px;">
@@ -71,23 +74,6 @@ Notes: Used the Websockets communication and HTML from this tutorial.
     chatSocket.onclose = function(e) {
           console.error(e);
       };
-
-    document.querySelector('#chat-message-input').focus();
-    document.querySelector('#chat-message-input').onkeyup = function(e) {
-        if (e.key === 'Enter') {  // enter, return
-            document.querySelector('#chat-message-submit').click();
-        }
-    };
-
-    document.querySelector('#chat-message-submit').onclick = function(e) {
-        const messageInputDom = document.querySelector('#chat-message-input');
-        const message = messageInputDom.value;
-        chatSocket.send(JSON.stringify({
-            'message': message,
-            'user_id': '{{ user.id }}',
-        }));
-        messageInputDom.value = '';
-    };
   </script>
 </section>
 {% endblock %}

@@ -4,10 +4,12 @@ from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
 from django.contrib import messages as dj_messages
-from .models import Listing, Message, Chat, UserChat, CustomUser
+from .models import Listing, Message, Chat, UserChat, CustomUser, Notification
 from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
 from django.http import HttpResponseForbidden
-from django.contrib.auth import logout
+from django.contrib.auth import get_user_model, logout
+
+
 from django.views.decorators.http import require_POST
 
 def __is_moderator(user):
@@ -69,6 +71,11 @@ def explore(request):
 def post_login(request):
     user = request.user
 
+    if user.is_suspended:
+        list(dj_messages.get_messages(request))  # Clear existing messages
+        logout(request)
+        dj_messages.error(request, "Your account has been suspended.")
+        return redirect('home')
     # First-time onboarding
     if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
         return redirect('welcome')
@@ -439,6 +446,12 @@ def create_chat(request):
     UserChat.objects.create(user = other_user, chat = new_chat)
     UserChat.objects.create(user = request.user, chat = new_chat)
 
+    Notification.objects.create(
+        user=other_user,
+        type='item_request',
+        related_id=new_chat.id,
+        message=f"{request.user.username} has requested your listing '{listing.title}'."
+    )
     return redirect(f'/chat/{new_chat.id}/')
 
 @login_required
@@ -493,6 +506,15 @@ def accept_listing_request(request, listing_id):
             chat.active = False
             chat.save(update_fields=["active"])
 
+            buyer = chat.created_by
+            if buyer != request.user:
+                Notification.objects.create(
+                    user=buyer,
+                    type='request_approved',
+                    related_id=listing.id,
+                    message=f"Your request for the listing '{listing.title}' has been approved by {request.user.username}."
+                )
+
     return redirect('my_chats')
 
 @login_required
@@ -503,3 +525,70 @@ def cancel_listing_request(request, chat_id):
     chat.active = False
     chat.save(update_fields=["active"])
     return redirect('my_chats')
+
+User = get_user_model()
+
+def moderator_required(view_func):
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_authenticated and request.user.is_staff: 
+            return view_func(request, *args, **kwargs)
+        return redirect('user_home') 
+    return wrapper
+
+@login_required
+@moderator_required
+def moderator_user_list(request):
+    users = User.objects.exclude(pk=request.user.pk).order_by('username')
+    context = {'users': users}
+    return render(request, 'marketplace/moderator_user_list.html', context)
+
+@login_required
+@moderator_required
+@require_POST
+def toggle_user_suspension(request, username):
+    user_to_suspend = get_object_or_404(User, username=username)
+    user_to_suspend.is_suspended = not user_to_suspend.is_suspended
+    user_to_suspend.save()
+    
+    return redirect('moderator_user_list')
+
+@login_required
+def notifications_list(request):
+    unread_notifications = Notification.objects.filter(user=request.user, is_read=False).order_by('-created_at')
+    all_notifications = Notification.objects.filter(user=request.user).order_by('-created_at')[:20]
+
+    context = {
+        'unread_notifications': unread_notifications,
+        'all_notifications': all_notifications,
+        'unread_count': unread_notifications.count(),
+    }
+    return render(request, 'marketplace/notifications_list.html', context)
+
+@login_required
+def mark_notification_read(request, pk):
+    notification = get_object_or_404(Notification, pk=pk, user=request.user)
+    notification.is_read = True
+    notification.save()
+    return redirect('notifications_list')
+
+def send_message(request, chat_id):
+    chat = get_object_or_404(Chat, id=chat_id)
+    content = request.POST.get('content', '')
+
+    allowed_user_ids = UserChat.objects.filter(chat = chat).values_list("user", flat=True)
+    if request.user.id not in allowed_user_ids or not content or not chat.active:
+        return redirect('chat', chat_id=chat_id)
+    
+    Message.objects.create(chat=chat, author=request.user, content=content)
+
+    other_user_chat = chat.userchat_set.exclude(user=request.user).first()
+    if other_user_chat:
+        recipient_user = other_user_chat.user
+        Notification.objects.create(
+            user=recipient_user,
+            type='new_message',
+            related_id=chat.id,
+            message=f"New message from {request.user.username} in chat for listing {chat.listing.title}."
+        )
+    return redirect('chat', chat_id=chat_id)
+
