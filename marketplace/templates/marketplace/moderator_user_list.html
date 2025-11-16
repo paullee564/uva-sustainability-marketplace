@@ -26,7 +26,7 @@
                 {% endif %}
             </td>
             <td>
-                <form method="POST" action="{% url 'toggle_user_suspension' user_obj.username %}">
+                <form method="POST" action="{% url 'toggle_user_suspension' user_obj.id %}">
                     {% csrf_token %}
                     <button type="submit" class="btn 
                         {% if user_obj.is_suspended %}btn-success{% else %}btn-danger{% endif %}">
