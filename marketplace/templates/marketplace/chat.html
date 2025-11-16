@@ -13,7 +13,7 @@ Notes: Used the Websockets communication and HTML from this tutorial.
   <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
   <!-- Load existing messages  -->
   <textarea id="chat-log" cols="100" rows="20" readonly> {% for message in messages %}
-    {{ message.author.nickname|default:message.author.first_name|default:message.author.username }}: {{ message.content }}
+    {{ message.author.nickname }}: {{ message.content }}
     {% endfor %}
 </textarea>
   <br><input id="chat-message-input" type="text" size="100"><br>

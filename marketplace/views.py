@@ -3,8 +3,9 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
+from django.contrib import messages as dj_messages
 from .models import Listing, Message, Chat, UserChat, CustomUser
-from .forms import ListingForm, CustomUserEditForm
+from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
 from django.http import HttpResponseForbidden
 from django.views.decorators.http import require_POST
 
@@ -27,6 +28,9 @@ def explore(request):
 @login_required
 def post_login(request):
     user = request.user
+    # First-time onboarding
+    if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
+        return redirect('welcome')
     if user.groups.filter(name='moderator').exists():
         try:
             return redirect('moderator_home')
@@ -80,8 +84,6 @@ def add_listing(request):
 def listing_detail(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
     context = {'listing': listing, 'is_owner': listing.owner.id == request.user.id}
-    print(listing.owner.id == request.user.id)
-
     return render(request, 'marketplace/listing_detail.html', context)
 
 
@@ -98,6 +100,8 @@ def user_profile(request):
     context = {
         'form': form,
         'email': request.user.email,
+        'first_name': request.user.first_name,
+        'last_name': request.user.last_name,
         'nickname': request.user.nickname,
         'image': request.user.image,
         'biography': request.user.biography,
@@ -107,8 +111,34 @@ def user_profile(request):
     
     return render(request, 'marketplace/user_profile.html', context)
 
-def user_public_profile(request, username):
-    profile_user = get_object_or_404(CustomUser, username=username)
+
+@login_required
+def welcome(request):
+    if request.method == 'GET' and getattr(request.user, 'onboarding_complete', True):
+        return redirect('post_login')
+
+    if request.method == 'POST':
+        form = CustomUserEditForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            if not getattr(request.user, 'onboarding_complete', True):
+                request.user.onboarding_complete = True
+                request.user.save(update_fields=["onboarding_complete"])
+            dj_messages.success(request, "Profile saved.")
+                
+    form = CustomUserEditForm(instance=request.user)
+    return render(request, 'marketplace/welcome.html', {"form": form})
+
+@login_required
+def delete_account(request):
+    if request.method == 'POST':
+        request.user.delete()
+        return redirect('home')
+        
+    return render(request, 'marketplace/delete_account_confirm.html')
+
+def user_public_profile(request, user_id):
+    profile_user = get_object_or_404(CustomUser, id=user_id)
     user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
 
     base_template = __get_base_template(request)
@@ -241,8 +271,20 @@ def my_chats(request):
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats)).order_by('-created_at')
     chats_by_me = chats.filter(created_by = request.user)
     chats_not_by_me = chats.exclude(created_by = request.user)
-    return render(request, 'marketplace/my_chats.html', {'chats_by_me':chats_by_me,
-                                                         'chats_not_by_me':chats_not_by_me})
+
+    # Create a map of {chat: list of other users in the chat}
+    other_user_chats = UserChat.objects.filter(chat__in=chats).exclude(user=request.user)
+    other_user_map = dict.fromkeys([chat.id for chat in chats], [])
+    for user_chat in other_user_chats:
+        other_user_map[user_chat.chat.id] = user_chat.user
+    
+    context = {
+        'chats_by_me':chats_by_me,
+        'chats_not_by_me':chats_not_by_me,
+        'other_user_map': other_user_map
+    }
+
+    return render(request, 'marketplace/my_chats.html', context)
 
 @login_required  
 def chat(request, chat_id):
@@ -303,7 +345,7 @@ def flag_listing(request, listing_id):
 def accept_listing_request(request, pk):
     listing = get_object_or_404(Listing, pk=pk)
     if listing.owner != request.user:
-        django.messages.error(request, "You do not have permission to accept this listing request.")
+        dj_messages.error(request, "You do not have permission to accept this listing request.")
         return redirect('my_chats')
 
     listing.status = Listing.STATUS_UNAVAILABLE
