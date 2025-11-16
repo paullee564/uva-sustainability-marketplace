@@ -8,11 +8,9 @@
 {% block content %}
 <section class="user-home">
     <h2>Explore Listings</h2>
-    
-    <div class="actions-bar">
-        <a href="{% url 'add_listing' %}?redirect=user_home" class="btn btn-primary">Create Listing</a>
-        
-        <form method="GET" class="search-container">
+    <form method="GET">
+        <div class="actions-bar">
+            <input type="search" name="q" class="search-container" placeholder="Search listings..." value="{{ query }}">
 
             <label>Categories:</label>
             <div class="checkbox-scroll">
@@ -33,10 +31,12 @@
                 </label>
                 {% endfor %}
             </div>
-
-            <input type="search" name="q" placeholder="Search listings..." value="{{ query }}">
             <button type="submit" class="btn btn-primary">Search</button>
-        </form>
+        </div>
+    </form>
+
+    <div class="actions-bar">
+        <a href="{% url 'add_listing' %}?redirect=user_home" class="btn btn-primary">Create Listing</a>
     </div>
     
     <div class="listings-grid">

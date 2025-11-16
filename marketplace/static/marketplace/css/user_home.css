@@ -119,11 +119,13 @@
     overflow-y: auto; 
     border: 1px solid #ccc;
     padding: 8px;
+    padding-right: 36px;
     border-radius: 6px;
     background-color: white;
 }
 
 .checkbox-item {
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+    font-size: 14px;
 }
