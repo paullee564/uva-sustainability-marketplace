@@ -3,9 +3,11 @@ from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
+from django.contrib import messages as dj_messages
 from .models import Listing, Message, Chat, UserChat, CustomUser
-from .forms import ListingForm, CustomUserEditForm
+from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
 from django.http import HttpResponseForbidden
+from django.views.decorators.http import require_POST
 
 def __is_moderator(request):
     return request.user.groups.filter(name="moderator").exists()
@@ -26,6 +28,9 @@ def explore(request):
 @login_required
 def post_login(request):
     user = request.user
+    # First-time onboarding
+    if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
+        return redirect('welcome')
     if user.groups.filter(name='moderator').exists():
         try:
             return redirect('moderator_home')
@@ -43,9 +48,11 @@ def user_home(request):
     selected_categories = request.GET.getlist('category')
     selected_conditions = request.GET.getlist('condition')
 
-    listings = Listing.objects.filter(
+    listings = Listing.objects.filter(available=True)
+    
+    listings = listings.filter(
         Q(title__icontains=query) | Q(description__icontains=query) | Q(owner__nickname__icontains=query)
-    ).order_by('-created_at') if query else Listing.objects.all().order_by('-created_at')
+    ).order_by('-created_at') if query else listings.order_by('-created_at')
 
     if selected_categories:
         listings = listings.filter(category__in=selected_categories)
@@ -116,6 +123,24 @@ def user_profile(request):
     
     return render(request, 'marketplace/user_profile.html', context)
 
+
+@login_required
+def welcome(request):
+    if request.method == 'GET' and getattr(request.user, 'onboarding_complete', True):
+        return redirect('post_login')
+
+    if request.method == 'POST':
+        form = CustomUserEditForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            if not getattr(request.user, 'onboarding_complete', True):
+                request.user.onboarding_complete = True
+                request.user.save(update_fields=["onboarding_complete"])
+            dj_messages.success(request, "Profile saved.")
+                
+    form = CustomUserEditForm(instance=request.user)
+    return render(request, 'marketplace/welcome.html', {"form": form})
+
 @login_required
 def delete_account(request):
     if request.method == 'POST':
@@ -139,13 +164,27 @@ def user_public_profile(request, user_id):
 
 @login_required
 def my_listings(request):
+    user = request.user
     query = request.GET.get('q', '')
-    listings = Listing.objects.filter(
-        Q(title__icontains=query) | Q(description__icontains=query)
-    ).filter(owner=request.user).order_by('-created_at') if query else Listing.objects.filter(owner=request.user).order_by('-created_at')
+    available = request.GET.get('available')
+    
+    if (available==None or available=="True"): 
+        available = True
+    else:
+        available = False
+
+    listings = Listing.objects.filter(owner=user, available=available)
+
+    # Search filter
+    if query:
+        listings = listings.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        )   
+    listings = listings.order_by('-created_at')
     context = {
         'listings': listings,
         'query': query,
+        'available': available,
     }
     return render(request, 'marketplace/my_listings.html', context)
 
@@ -243,7 +282,7 @@ def delete_selected(request):
 @login_required  
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
-    chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats)).order_by('-created_at')
+    chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
     chats_by_me = chats.filter(created_by = request.user)
     chats_not_by_me = chats.exclude(created_by = request.user)
 
@@ -272,7 +311,13 @@ def chat(request, chat_id):
     
     messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
 
-    return render(request, 'marketplace/chat.html', {'chat': chat, 'user':request.user, 'messages':messages})
+    context = {
+        'chat': chat, 
+        'user':request.user, 
+        'messages':messages,
+    }
+
+    return render(request, 'marketplace/chat.html', context)
 
 @login_required
 def create_chat(request):
@@ -314,3 +359,28 @@ def flag_listing(request, listing_id):
         listing.save()
 
     return redirect(request.META.get('HTTP_REFERER'))
+
+@login_required
+@require_POST
+def accept_listing_request(request, listing_id):
+    listing = get_object_or_404(Listing,id=listing_id)
+    if listing.owner != request.user:
+        dj_messages.error(request, "You do not have permission to accept this listing request.")
+    else:
+        listing.available = False
+        listing.save(update_fields=["available"])
+
+        chats = Chat.objects.filter(listing=listing, active=True)
+        for chat in chats:
+            chat.active = False
+            chat.save(update_fields=["active"])
+
+    return redirect('my_chats')
+
+@login_required
+@require_POST
+def cancel_listing_request(request, chat_id):
+    chat = get_object_or_404(Chat,id=chat_id)
+    chat.active = False
+    chat.save(update_fields=["active"])
+    return redirect('my_chats')
