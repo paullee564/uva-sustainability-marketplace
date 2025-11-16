@@ -1,4 +1,5 @@
-{% extends 'marketplace/base_user.html' %} {% load static %}
+{% extends 'marketplace/base_user.html' %} 
+{% load static %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'marketplace/css/user_home.css' %}?{% now 'U' %}">
 {% endblock %} 
@@ -20,6 +21,13 @@
   <form method="POST" action="{% url 'delete_selected' %}">
     {% csrf_token %}
     <div class="actions-bar">
+      <div class="status-filter">
+        <label for="status-select">Show Listings:</label>
+        <select id="status-select" onchange="window.location.href = this.value;" class="filter-select">
+            <option value="{% url 'my_listings' %}?available=True" {% if available %}selected{% endif %}>Available</option>
+            <option value="{% url 'my_listings' %}?available=False" {% if not available %}selected{% endif %}>Unavailable</option>
+        </select>
+      </div>
       <a href="{% url 'add_listing'%}?redirect=my_listings" class="btn btn-primary">Create Listing</a>
       <button type="submit" class="btn btn-delete">Delete Selected</button>
     </div>
