@@ -6,6 +6,7 @@ class CustomUser(AbstractUser):
     nickname = models.CharField(max_length=50, blank=True, null=True)
     biography = models.TextField(max_length=1000, blank=True, null=True)
     onboarding_complete = models.BooleanField(default=True, null=True)
+    is_suspended = models.BooleanField(default=False)
     
     CATEGORY_CHOICES = [
         ('furniture', 'Furniture'),
