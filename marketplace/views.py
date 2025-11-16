@@ -7,7 +7,7 @@ from django.contrib import messages as dj_messages
 from .models import Listing, Message, Chat, UserChat, CustomUser
 from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
 from django.http import HttpResponseForbidden
-from django.contrib.auth import get_user_model, logout
+from django.contrib.auth import logout
 from django.views.decorators.http import require_POST
 
 def __is_moderator(request):
@@ -24,7 +24,15 @@ def home(request):
     return render(request, 'marketplace/home.html')
 
 def explore(request):
-    return render(request, 'marketplace/explore.html')
+    query = request.GET.get('q', '').strip()
+    listings = Listing.objects.all().order_by('-created_at')
+    if query:
+        listings = listings.filter(Q(title__icontains=query) | Q(description__icontains=query))
+    context = {
+        'listings': listings,
+        'query': query,
+    }
+    return render(request, 'marketplace/explore.html', context)
 
 @login_required
 def post_login(request):
@@ -51,11 +59,27 @@ def post_login(request):
 @login_required
 def user_home(request):
     query = request.GET.get('q', '')
-    listings = Listing.objects.filter(
-        Q(title__icontains=query) | Q(description__icontains=query)
-    ).order_by('-created_at') if query else Listing.objects.all().order_by('-created_at')
+
+    selected_categories = request.GET.getlist('category')
+    selected_conditions = request.GET.getlist('condition')
+
+    listings = Listing.objects.filter(available=True)
+    
+    listings = listings.filter(
+        Q(title__icontains=query) | Q(description__icontains=query) | Q(owner__nickname__icontains=query)
+    ).order_by('-created_at') if query else listings.order_by('-created_at')
+
+    if selected_categories:
+        listings = listings.filter(category__in=selected_categories)
+
+    if selected_conditions:
+        listings = listings.filter(condition__in=selected_conditions)
 
     context = {
+        'category_choices': Listing.CATEGORY_CHOICES,
+        'condition_choices': Listing.CONDITION_CHOICES,
+        'selected_categories': selected_categories,
+        'selected_conditions': selected_conditions,
         'listings': listings,
         'query': query,
     }
@@ -90,6 +114,12 @@ def listing_detail(request, listing_id):
     return render(request, 'marketplace/listing_detail.html', context)
 
 
+def public_listing_detail(request, listing_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    context = {'listing': listing}
+    return render(request, 'marketplace/listing_detail_public.html', context)
+
+
 @login_required
 def user_profile(request):
     if request.method == 'POST':
@@ -114,7 +144,11 @@ def user_profile(request):
     
     return render(request, 'marketplace/user_profile.html', context)
 
-
+# AI Citation
+# Description: First-time user welcome page 
+# AI Use: Generated with ChatGPT on 2025-11-14.
+#   Prompt: " I want to create a 'first time user page' that detects first-time sign in (new gmail logging in that hasn't logged in before) and directs them to a welcome page. How can I do this?"
+# Notes: I was told to add a welcome view with the following code, and have an onboarding_complete field which checks if the user has completed signup before. 
 @login_required
 def welcome(request):
     if request.method == 'GET' and getattr(request.user, 'onboarding_complete', True):
@@ -155,13 +189,27 @@ def user_public_profile(request, user_id):
 
 @login_required
 def my_listings(request):
+    user = request.user
     query = request.GET.get('q', '')
-    listings = Listing.objects.filter(
-        Q(title__icontains=query) | Q(description__icontains=query)
-    ).filter(owner=request.user).order_by('-created_at') if query else Listing.objects.filter(owner=request.user).order_by('-created_at')
+    available = request.GET.get('available')
+    
+    if (available==None or available=="True"): 
+        available = True
+    else:
+        available = False
+
+    listings = Listing.objects.filter(owner=user, available=available)
+
+    # Search filter
+    if query:
+        listings = listings.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        )   
+    listings = listings.order_by('-created_at')
     context = {
         'listings': listings,
         'query': query,
+        'available': available,
     }
     return render(request, 'marketplace/my_listings.html', context)
 
@@ -259,7 +307,7 @@ def delete_selected(request):
 @login_required  
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
-    chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats)).order_by('-created_at')
+    chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
     chats_by_me = chats.filter(created_by = request.user)
     chats_not_by_me = chats.exclude(created_by = request.user)
 
@@ -288,7 +336,13 @@ def chat(request, chat_id):
     
     messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
 
-    return render(request, 'marketplace/chat.html', {'chat': chat, 'user':request.user, 'messages':messages})
+    context = {
+        'chat': chat, 
+        'user':request.user, 
+        'messages':messages,
+    }
+
+    return render(request, 'marketplace/chat.html', context)
 
 @login_required
 def create_chat(request):
@@ -298,11 +352,18 @@ def create_chat(request):
     listing_id = request.GET.get("listing")
     listing = Listing.objects.get(id=listing_id)
 
+    if (not listing.available):
+        redirect(request.META.get('HTTP_REFERER'))
+
     # Check if chat already exists
     existing_chats = Chat.objects.filter(listing = listing_id) # Check that there are chats with this listing
     if (existing_chats):
         user_chat = UserChat.objects.filter(user = request.user.id, chat__in = existing_chats)
         if (user_chat): # Check that this user has the chat
+            chat = user_chat.first().chat
+            if (not chat.active):
+                chat.active = True
+                chat.save(update_fields=["active"])
             return redirect(f'/chat/{user_chat.first().chat.id}/')
 
     # Chat does not already exist
@@ -331,8 +392,6 @@ def flag_listing(request, listing_id):
 
     return redirect(request.META.get('HTTP_REFERER'))
 
-User = get_user_model()
-
 def moderator_required(view_func):
     def wrapper(request, *args, **kwargs):
         if request.user.is_authenticated and request.user.is_staff: 
@@ -343,7 +402,7 @@ def moderator_required(view_func):
 @login_required
 @moderator_required
 def moderator_user_list(request):
-    users = User.objects.exclude(pk=request.user.pk).order_by('username')
+    users = CustomUser.objects.exclude(pk=request.user.pk).order_by('username')
     context = {'users': users}
     return render(request, 'marketplace/moderator_user_list.html', context)
 
@@ -351,8 +410,33 @@ def moderator_user_list(request):
 @moderator_required
 @require_POST
 def toggle_user_suspension(request, username):
-    user_to_suspend = get_object_or_404(User, username=username)
+    user_to_suspend = get_object_or_404(CustomUser, username=username)
     user_to_suspend.is_suspended = not user_to_suspend.is_suspended
     user_to_suspend.save()
     
     return redirect('moderator_user_list')
+
+@login_required
+@require_POST
+def accept_listing_request(request, listing_id):
+    listing = get_object_or_404(Listing,id=listing_id)
+    if listing.owner != request.user:
+        dj_messages.error(request, "You do not have permission to accept this listing request.")
+    else:
+        listing.available = False
+        listing.save(update_fields=["available"])
+
+        chats = Chat.objects.filter(listing=listing, active=True)
+        for chat in chats:
+            chat.active = False
+            chat.save(update_fields=["active"])
+
+    return redirect('my_chats')
+
+@login_required
+@require_POST
+def cancel_listing_request(request, chat_id):
+    chat = get_object_or_404(Chat,id=chat_id)
+    chat.active = False
+    chat.save(update_fields=["active"])
+    return redirect('my_chats')

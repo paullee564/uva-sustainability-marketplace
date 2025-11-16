@@ -5,7 +5,6 @@ class CustomUser(AbstractUser):
     image = models.ImageField(upload_to='profile/', blank=True, null=True)
     nickname = models.CharField(max_length=50, blank=True, null=True)
     biography = models.TextField(max_length=1000, blank=True, null=True)
-    # Marks whether the user finished the welcome flow
     onboarding_complete = models.BooleanField(default=True, null=True)
     is_suspended = models.BooleanField(default=False)
     
@@ -33,7 +32,6 @@ class CustomUser(AbstractUser):
     def __str__(self):
         return self.nickname
 
-# Helper model for multi-select categories
 class ListingCategory(models.Model):
     code = models.CharField(max_length=20, choices=CustomUser.CATEGORY_CHOICES, unique=True)
     name = models.CharField(max_length=50)
@@ -65,10 +63,6 @@ class Listing(models.Model):
         ('broken', 'Broken'),
     ]
 
-    STATUS_CHOICES = [
-        ('flagged', 'Flagged')
-    ]
-
     title = models.CharField(max_length=100)
     description = models.TextField()
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
@@ -78,6 +72,7 @@ class Listing(models.Model):
     last_updated = models.DateTimeField(auto_now=True)
     owner = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
     flagged_by = models.ManyToManyField(CustomUser, related_name="flagged_listings", blank=True)
+    available = models.BooleanField(default=True)
 
     def __str__(self):
         return self.title
@@ -86,6 +81,7 @@ class Chat(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     created_by = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
     listing = models.ForeignKey('Listing', on_delete=models.CASCADE)
+    active = models.BooleanField(default=True)
 
     def __str__(self):
         return f"{self.id}"

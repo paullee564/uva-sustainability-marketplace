@@ -15,10 +15,13 @@ urlpatterns = [
     path('my-listings/', views.my_listings, name="my_listings"),
     path('moderator-listings/', views.mod_listings, name="moderator_listings"),
     path('listing/<int:listing_id>/', views.listing_detail, name='listing_detail'),
+    path('public/listing/<int:listing_id>/', views.public_listing_detail, name='public_listing_detail'),
     path('listing/edit/<int:listing_id>/', views.edit_listing, name='edit_listing'),
     path('listing/delete/<int:listing_id>/', views.delete_listing, name='delete_listing'),
     path('listing/delete-selected', views.delete_selected, name='delete_selected'),
     path('listing/flag/<int:listing_id>/', views.flag_listing, name='flag_listing'),
+    path('listing/<int:listing_id>/accept/', views.accept_listing_request, name='accept_listing_request'),
+    path('listing/<int:chat_id>/cancel/', views.cancel_listing_request, name='cancel_listing_request'),    
     path('moderator/users/', views.moderator_user_list, name='moderator_user_list'),
     path('moderator/suspend/<str:username>/', views.toggle_user_suspension, name='toggle_user_suspension'),
 
