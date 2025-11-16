@@ -161,11 +161,7 @@ def my_listings(request):
     else:
         available = False
 
-    listings = Listing.objects.filter(owner=user, available=True)
-
-    # Availability filter
-    if (available == False):
-        listings = listings.filter(available=False)
+    listings = Listing.objects.filter(owner=user, available=available)
 
     # Search filter
     if query:
@@ -275,6 +271,8 @@ def delete_selected(request):
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats)).order_by('-created_at')
+    available_listings = Listing.objects.filter(available=True) # Only show chats with available listings
+    chats = chats.filter(listing__in=available_listings)
     chats_by_me = chats.filter(created_by = request.user)
     chats_not_by_me = chats.exclude(created_by = request.user)
 
@@ -348,12 +346,11 @@ def flag_listing(request, listing_id):
 
 @login_required
 @require_POST
-def accept_listing_request(request, pk):
-    listing = get_object_or_404(Listing, pk=pk)
+def accept_listing_request(request, listing_id):
+    listing = get_object_or_404(Listing,id=listing_id)
     if listing.owner != request.user:
         dj_messages.error(request, "You do not have permission to accept this listing request.")
-        return redirect('my_chats')
-
-    listing.available = False
-    listing.save()
+    else:
+        listing.available = False
+        listing.save(update_fields=["available"])
     return redirect('my_chats')

@@ -8,6 +8,10 @@ Notes: Used the Websockets communication and HTML from this tutorial.
 {% extends 'marketplace/base_user.html' %}
 {% load static %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'marketplace/css/chat.css' %}?{% now 'U' %}">
+{% endblock %} 
+
 {% block content %}
 <section>
   <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
@@ -15,10 +19,18 @@ Notes: Used the Websockets communication and HTML from this tutorial.
   <textarea id="chat-log" cols="100" rows="20" readonly> {% for message in messages %}
     {{ message.author.nickname }}: {{ message.content }}
     {% endfor %}
-</textarea>
-  <br><input id="chat-message-input" type="text" size="100"><br>
-  <input id="chat-message-submit" type="submit" class="btn btn-primary" type="button" value="Send">
-
+  </textarea>
+  <div class="message_input_container">
+    <input id="chat-message-input" class="message_input" type="text" size="100">
+    <input id="chat-message-submit" type="submit" class="btn btn-secondary" t zype="button" value="Send">
+  </div>
+  <form method="POST" action="{% url 'accept_listing_request' chat.listing.id %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary" 
+    onclick="return confirm('Are you sure you want to finish the item request? This will end the chat and mark the listing as unavailable.');">
+        Finish Item Request
+    </button>
+  </form>
   <script>
     const textarea = document.querySelector('#chat-log');
     textarea.scrollTop = textarea.scrollHeight;
