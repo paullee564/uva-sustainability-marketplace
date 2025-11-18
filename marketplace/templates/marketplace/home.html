@@ -160,7 +160,7 @@
     {% if messages %}
         <ul class="messages">
             {% for message in messages|slice:":1" %}
-                <strong>{{ message.author.nickname}}</strong>>: {{ message.content }}
+                <strong>{{ message.author.nickname}}</strong>  {{ message.content }}
             {% endfor %}
         </ul>
     {% endif %}
