@@ -84,6 +84,17 @@ class Chat(models.Model):
     active = models.BooleanField(default=True)
     custom_chat_name = models.CharField(max_length = 70, blank=True, null=True)
 
+    def get_chat_title(self):
+        if self.listing:
+            return self.listing.title
+        elif self.custom_chat_name:
+            return self.custom_chat_name
+        else:
+            return "Chat"
+    
+    def is_listing_chat(self):
+        return self.listing is not None
+    
     def __str__(self):
         return f"{self.id}"
     
@@ -108,10 +119,13 @@ class Notification(models.Model):
     TYPE_CHOICES = [
         ('item_request', 'Item Request Received'),
         ('request_approved', 'Request Approved'),
+        ('request_canceled', 'Request Canceled'),
+        ('request_status_change', 'Request Status Changed'),
         ('new_message', 'New Message in Chat'),
         ('suspension', 'Account Suspension'),
+        ('custom_chat_invite', 'Added to Custom Chat'),
     ]
-    type = models.CharField(max_length=20, choices=TYPE_CHOICES)
+    type = models.CharField(max_length=50, choices=TYPE_CHOICES)
 
     related_id = models.IntegerField(null=True, blank=True)  
     message = models.TextField()

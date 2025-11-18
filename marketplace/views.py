@@ -35,6 +35,9 @@ def __get_non_moderator_users(current_user, exclude_self = True):
             non_moderator_users.append(user)
 
     return non_moderator_users
+
+def __get_nickname(user):
+    return user.nickname if hasattr(user, 'nickname') and user.nickname else user.username
     
 def moderator_required(view_func):
     def wrapper(request, *args, **kwargs):
@@ -122,7 +125,6 @@ def user_home(request):
 @login_required
 @moderator_required
 def moderator_home(request):
-    """Moderator's home page"""
     return render(request, 'marketplace/moderator_home.html')
 
 @login_required
@@ -394,8 +396,15 @@ def create_custom_chat(request):
     UserChat.objects.create(user = request.user, chat = new_chat)
 
     for user_id in selected_user_ids:
-        UserChat.objects.create(user = CustomUser.objects.get(id=user_id), chat = new_chat)
+        added_user = CustomUser.objects.get(id=user_id)
+        UserChat.objects.create(user = added_user, chat = new_chat)
 
+        Notification.objects.create(
+            user=added_user,
+            type='custom_chat_invite',
+            related_id=new_chat.id,
+            message=f"{__get_nickname(request.user)} added you to a new custom chat: '{chat_name}'."
+        )
     return redirect('my_chats')
 
 @login_required
@@ -450,7 +459,7 @@ def create_chat(request):
         user=other_user,
         type='item_request',
         related_id=new_chat.id,
-        message=f"{request.user.nickname} has requested your listing '{listing.title}'."
+        message=f"{__get_nickname(request.user)} has requested your listing '{listing.title}'."
     )
     return redirect(f'/chat/{new_chat.id}/')
 
@@ -493,28 +502,40 @@ def toggle_user_suspension(request, user_id):
 @login_required
 @require_POST
 @not_suspended
-def accept_listing_request(request, listing_id):
-    listing = get_object_or_404(Listing,id=listing_id)
-    if listing.owner != request.user:
-        dj_messages.error(request, "You do not have permission to accept this listing request.")
-    else:
-        listing.available = False
-        listing.save(update_fields=["available"])
+def accept_listing_request(request, listing_id, chat_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    accepted_chat = get_object_or_404(Chat, id=chat_id, listing=listing)
+    
+    # Mark listing as unavailable
+    listing.available = False
+    listing.save(update_fields=["available"])
 
-        chats = Chat.objects.filter(listing=listing, active=True)
-        for chat in chats:
-            chat.active = False
-            chat.save(update_fields=["active"])
+    # Get all active chats for this listing
+    all_chats = Chat.objects.filter(listing=listing, active=True)
+    
+    for chat in all_chats:
+        # Mark all chats as inactive
+        chat.active = False
+        chat.save(update_fields=["active"])
 
-            buyer = chat.created_by
-            if buyer != request.user:
+        buyer = chat.created_by
+        if buyer != request.user:
+            if chat.id == accepted_chat.id:
+                # This request was accepted
                 Notification.objects.create(
                     user=buyer,
                     type='request_approved',
                     related_id=listing.id,
-                    message=f"Your request for the listing '{listing.title}' has been approved by {request.user.nickname}."
+                    message=f"Good news! Your request for '{listing.title}' has been approved by {__get_nickname(request.user)}."
                 )
-
+            else:
+                # Someone else got it, so this request is canceled
+                Notification.objects.create(
+                    user=buyer,
+                    type='request_status_change',
+                    related_id=listing.id,
+                    message=f"The listing '{listing.title}' is no longer available. Your request has been canceled."
+                )
     return redirect('my_chats')
 
 @login_required
@@ -524,43 +545,35 @@ def cancel_listing_request(request, chat_id):
     chat = get_object_or_404(Chat,id=chat_id)
     chat.active = False
     chat.save(update_fields=["active"])
+    #Send notification to listing owner
+    if chat.listing and chat.listing.owner != request.user:
+        Notification.objects.create(
+            user=chat.listing.owner,
+            type='request_canceled',
+            related_id=chat.listing.id,
+            message=f"{__get_nickname(request.user)} has canceled their request for '{chat.listing.title}'."
+        )
     return redirect('my_chats')
 
 User = get_user_model()
 
-def moderator_required(view_func):
-    def wrapper(request, *args, **kwargs):
-        if request.user.is_authenticated and request.user.is_staff: 
-            return view_func(request, *args, **kwargs)
-        return redirect('user_home') 
-    return wrapper
-
-@login_required
-@moderator_required
-def moderator_user_list(request):
-    users = User.objects.exclude(pk=request.user.pk).order_by('username')
-    context = {'users': users}
-    return render(request, 'marketplace/moderator_user_list.html', context)
-
-@login_required
-@moderator_required
-@require_POST
-def toggle_user_suspension(request, username):
-    user_to_suspend = get_object_or_404(User, username=username)
-    user_to_suspend.is_suspended = not user_to_suspend.is_suspended
-    user_to_suspend.save()
-    
-    return redirect('moderator_user_list')
-
 @login_required
 def notifications_list(request):
-    unread_notifications = Notification.objects.filter(user=request.user, is_read=False).order_by('-created_at')
-    read_notifications = Notification.objects.filter(user=request.user, is_read=True).order_by('-created_at')[:20]
+
+    new_notifications = list(
+        Notification.objects.filter(user=request.user, is_read=False).order_by('-created_at')
+    )
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+    
+    seen_notifications = Notification.objects.filter(
+        user=request.user,
+        is_read=True
+    ).order_by('-created_at')[:20]
 
     context = {
-        'unread_notifications': unread_notifications,
-        'read_notifications': read_notifications,
-        'unread_count': unread_notifications.count(),
+        'new_notifications': new_notifications,
+        'seen_notifications': seen_notifications,
+        'new_count': len(new_notifications),
     }
     return render(request, 'marketplace/notifications_list.html', context)
 
@@ -582,13 +595,5 @@ def send_message(request, chat_id):
     Message.objects.create(chat=chat, author=request.user, content=content)
 
     other_user_chat = chat.userchat_set.exclude(user=request.user).first()
-    if other_user_chat:
-        recipient_user = other_user_chat.user
-        Notification.objects.create(
-            user=recipient_user,
-            type='new_message',
-            related_id=chat.id,
-            message=f"New message from {request.user.nickname} in chat for listing {chat.listing.title}."
-        )
     return redirect('chat', chat_id=chat_id)
 
