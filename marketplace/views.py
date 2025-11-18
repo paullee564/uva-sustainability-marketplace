@@ -450,7 +450,7 @@ def create_chat(request):
         user=other_user,
         type='item_request',
         related_id=new_chat.id,
-        message=f"{request.user.username} has requested your listing '{listing.title}'."
+        message=f"{request.user.nickname} has requested your listing '{listing.title}'."
     )
     return redirect(f'/chat/{new_chat.id}/')
 
@@ -512,7 +512,7 @@ def accept_listing_request(request, listing_id):
                     user=buyer,
                     type='request_approved',
                     related_id=listing.id,
-                    message=f"Your request for the listing '{listing.title}' has been approved by {request.user.username}."
+                    message=f"Your request for the listing '{listing.title}' has been approved by {request.user.nickname}."
                 )
 
     return redirect('my_chats')
@@ -555,11 +555,11 @@ def toggle_user_suspension(request, username):
 @login_required
 def notifications_list(request):
     unread_notifications = Notification.objects.filter(user=request.user, is_read=False).order_by('-created_at')
-    all_notifications = Notification.objects.filter(user=request.user).order_by('-created_at')[:20]
+    read_notifications = Notification.objects.filter(user=request.user, is_read=True).order_by('-created_at')[:20]
 
     context = {
         'unread_notifications': unread_notifications,
-        'all_notifications': all_notifications,
+        'read_notifications': read_notifications,
         'unread_count': unread_notifications.count(),
     }
     return render(request, 'marketplace/notifications_list.html', context)
@@ -588,7 +588,7 @@ def send_message(request, chat_id):
             user=recipient_user,
             type='new_message',
             related_id=chat.id,
-            message=f"New message from {request.user.username} in chat for listing {chat.listing.title}."
+            message=f"New message from {request.user.nickname} in chat for listing {chat.listing.title}."
         )
     return redirect('chat', chat_id=chat_id)
 
