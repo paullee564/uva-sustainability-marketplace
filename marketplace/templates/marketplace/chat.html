@@ -14,11 +14,11 @@ Notes: Used the Websockets communication and HTML from this tutorial.
 
 {% block content %}
 <section>
-  {% if chat.listing %}
-    <h2>Item Request Chat for <a href="{% url 'listing_detail' chat.listing.id %}">{{ chat.listing.title }}</a></h2>
-  {% else %}
-    <h2>{{ chat.custom_chat_name }}</h2>
-  {% endif %}
+  <h2> {{ chat.name }} 
+    {% if not chat.is_custom_chat %}
+    <a href="{% url 'listing_detail' chat.listing.id %}"> View Listing </a>
+    {% endif %}
+  </h2>
 
     <!-- Load existing messages  -->
   <textarea id="chat-log" cols="100" rows="20" readonly>{% for message in messages %}
@@ -28,7 +28,7 @@ Notes: Used the Websockets communication and HTML from this tutorial.
     <input id="chat-message-submit" type="submit" class="btn btn-secondary" t zype="button" value="Send">
   </div>
 
-  {% if chat.listing %}
+  {% if not chat.is_custom_chat %}
     <div style="margin-bottom: 10px;">
       {% if not chat.created_by == user %}
       <form method="POST" action="{% url 'accept_listing_request' chat.listing.id %}">

@@ -32,7 +32,7 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
       <h3>Requests By Me</h3>
       {% for chat in chats_by_me %}
       <p class="chatbox">
-          <a href="{% url 'chat' chat.id %}">Request for {{ chat.listing.title }}</a> | 
+          <a href="{% url 'chat' chat.id %}">{{ chat.name }}</a> | 
           <a href="{% url 'listing_detail' chat.listing.id %}">Listing Details</a> |
           {% for user in other_user_map|get_item:chat.id %}
             Chatting with <a href="{% url 'user_public_profile' user.id  %}"> {{ user.nickname }} </a>
@@ -47,7 +47,7 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
       <h3>Requests For Me</h3>
       {% for chat in chats_not_by_me %}
         <p class="chatbox">
-          <a href="{% url 'chat' chat.id %}">Request for {{ chat.listing.title }}</a> | 
+          <a href="{% url 'chat' chat.id %}">{{ chat.name }}</a> | 
           <a href="{% url 'listing_detail' chat.listing.id %}">Listing Details</a> | 
           {% for user in other_user_map|get_item:chat.id %}
             Chatting with <a href="{% url 'user_public_profile' user.id  %}"> {{ user.nickname }} </a>
@@ -78,7 +78,7 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
       </form>
       {% for chat in custom_chats %}
         <p class="chatbox">
-          <a href="{% url 'chat' chat.id %}">{{ chat.custom_chat_name }}</a> | 
+          <a href="{% url 'chat' chat.id %}">{{ chat.name }}</a> | 
           Chatting with 
           {% for user in other_user_map|get_item:chat.id %}
           <a href="{% url 'user_public_profile' user.id  %}"> {{ user.nickname }} </a>
