@@ -82,7 +82,7 @@ class Chat(models.Model):
     created_by = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
     listing = models.ForeignKey('Listing', blank=True, null=True, on_delete=models.CASCADE)
     active = models.BooleanField(default=True)
-    custom_chat_name = models.CharField(max_length = 70, blank=True, null=True)
+    name = models.CharField(max_length = 130, blank=True, null=True)
 
     def __str__(self):
         return f"{self.id}"
