@@ -352,7 +352,7 @@ def my_chats(request):
     chats_by_me = chats.filter(created_by = request.user).exclude(listing__isnull=True)
     chats_not_by_me = chats.exclude(created_by = request.user).exclude(listing__isnull=True)
     users = __get_non_moderator_users(request.user, True)
-    custom_chats = Chat.objects.filter(listing__isnull=True)
+    custom_chats = Chat.objects.filter(is_custom_chat=True)
 
     # Create a map of {chat: list of other users in the chat}
     other_user_chats = UserChat.objects.filter(chat__in=chats).exclude(user=request.user)
@@ -377,13 +377,12 @@ def my_chats(request):
 def create_custom_chat(request):
     selected_user_ids = request.POST.getlist('selected_user_ids')
     chat_name = request.POST.get('chat-name-input')
-    print("name",chat_name)
 
     if (len(selected_user_ids) == 0 or chat_name == None):
         return redirect('my_chats')
 
     # Create chat
-    new_chat = Chat.objects.create(created_by = request.user, custom_chat_name=chat_name) # no listing
+    new_chat = Chat.objects.create(created_by = request.user, name = chat_name, is_custom_chat = True) # no listing
     UserChat.objects.create(user = request.user, chat = new_chat)
 
     for user_id in selected_user_ids:
@@ -435,7 +434,7 @@ def create_chat(request):
             return redirect(f'/chat/{user_chat.first().chat.id}/')
 
     # Chat does not already exist
-    new_chat = Chat.objects.create(listing = listing, created_by = request.user)
+    new_chat = Chat.objects.create(listing = listing, created_by = request.user, name = f"Item Request for {listing.title}")
     UserChat.objects.create(user = other_user, chat = new_chat)
     UserChat.objects.create(user = request.user, chat = new_chat)
 
