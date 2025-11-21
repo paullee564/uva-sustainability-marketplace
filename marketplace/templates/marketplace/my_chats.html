@@ -33,9 +33,9 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
       {% for chat in chats_by_me %}
       <p class="chatbox">
           <a href="{% url 'chat' chat.id %}">{{ chat.name }}</a> | 
-          <a href="{% url 'listing_detail' chat.listing.id %}">Listing Details</a> |
+          <a href="{% url 'listing_detail' chat.listing.id %}">View listing</a> |
           {% for user in other_user_map|get_item:chat.id %}
-            Chatting with <a href="{% url 'user_public_profile' user.id  %}"> {{ user.nickname }} </a>
+            Listing owner: <a href="{% url 'user_public_profile' user.id  %}"> {{ user.nickname }} </a>
           {% endfor %}
         </p>
       {% empty %}
@@ -48,9 +48,9 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
       {% for chat in chats_not_by_me %}
         <p class="chatbox">
           <a href="{% url 'chat' chat.id %}">{{ chat.name }}</a> | 
-          <a href="{% url 'listing_detail' chat.listing.id %}">Listing Details</a> | 
+          <a href="{% url 'listing_detail' chat.listing.id %}">View your listing</a> | 
           {% for user in other_user_map|get_item:chat.id %}
-            Chatting with <a href="{% url 'user_public_profile' user.id  %}"> {{ user.nickname }} </a>
+            Request by: <a href="{% url 'user_public_profile' user.id  %}"> {{ user.nickname }} </a>
           {% endfor %}
       {% empty %}
         <p>No chats yet! No one has requested your listings yet.</p>
