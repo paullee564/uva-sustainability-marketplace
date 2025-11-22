@@ -56,6 +56,7 @@ def home(request):
 def explore(request):
     query = request.GET.get('q', '').strip()
     listings = Listing.objects.all().order_by('-created_at')
+    listings = listings.filter(visibility='public')
     if query:
         listings = listings.filter(Q(title__icontains=query) | Q(description__icontains=query))
     context = {

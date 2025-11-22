@@ -5,7 +5,7 @@ from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 class ListingForm(forms.ModelForm):
     class Meta:
         model = Listing
-        fields = ['title', 'description', 'category','condition', 'image']
+        fields = ['title', 'description', 'category','condition', 'image', 'visibility']
 
 class MessageForm(forms.ModelForm):
     class Meta:
