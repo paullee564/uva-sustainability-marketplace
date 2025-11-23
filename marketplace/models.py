@@ -63,6 +63,11 @@ class Listing(models.Model):
         ('broken', 'Broken'),
     ]
 
+    VISIBILITY_CHOICES = [
+        ('public', 'Visible to everyone'),
+        ('logged_in', 'Only visible to logged in users'),
+    ]
+
     title = models.CharField(max_length=100)
     description = models.TextField()
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
@@ -73,6 +78,7 @@ class Listing(models.Model):
     owner = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
     flagged_by = models.ManyToManyField(CustomUser, related_name="flagged_listings", blank=True)
     available = models.BooleanField(default=True)
+    visibility = models.CharField(max_length=20, choices=VISIBILITY_CHOICES, default='public')
 
     def __str__(self):
         return self.title
@@ -82,7 +88,8 @@ class Chat(models.Model):
     created_by = models.ForeignKey('CustomUser', on_delete=models.CASCADE)
     listing = models.ForeignKey('Listing', blank=True, null=True, on_delete=models.CASCADE)
     active = models.BooleanField(default=True)
-    custom_chat_name = models.CharField(max_length = 70, blank=True, null=True)
+    name = models.CharField(max_length = 130, blank=True, null=True)
+    is_custom_chat = models.BooleanField(default=False)
 
     def get_chat_title(self):
         if self.listing:
