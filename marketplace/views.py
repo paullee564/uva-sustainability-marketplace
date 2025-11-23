@@ -509,83 +509,89 @@ def toggle_user_suspension(request, user_id):
 @require_POST
 @not_suspended
 def accept_listing_request(request, listing_id, chat_id):
-    listing = get_object_or_404(Listing, id=listing_id)
-    accepted_chat = get_object_or_404(Chat, id=chat_id, listing=listing)
+    accepted_chat = get_object_or_404(Chat, id=chat_id)
 
-    # Set the chat to accepted
-    accepted_chat.accepted = True
-    accepted_chat.save(update_fields=["accepted"])
-    
-    # Set listing to unavailable
-    listing.available = False
-    listing.save(update_fields=["available"])
-    
-    # Get all active chats for this listing
-    all_chats_excluding_accepted = Chat.objects.filter(listing=listing, active=True).exclude(id=chat_id)
-    
-    for chat in all_chats_excluding_accepted:
-        # Mark all chats as inactive
-        chat.active = False
-        chat.save(update_fields=["active"])
+    if (accepted_chat.active): # Make sure chat wasn't canceled before the page reloaded
+        listing = get_object_or_404(Listing, id=listing_id)
 
-        buyer = chat.created_by
-        if buyer != request.user:
-            if chat.id == accepted_chat.id:
-                # This request was accepted
-                Notification.objects.create(
-                    user=buyer,
-                    type='request_approved',
-                    related_id=listing.id,
-                    message=f"Good news! Your request for '{listing.title}' has been approved by {__get_nickname(request.user)}."
-                )
-            else:
-                # Someone else got it, so this request is canceled
-                Notification.objects.create(
-                    user=buyer,
-                    type='request_status_change',
-                    related_id=listing.id,
-                    message=f"The listing '{listing.title}' is no longer available. Your request has been canceled."
-                )
+        # Set the chat to accepted
+        accepted_chat.accepted = True
+        accepted_chat.save(update_fields=["accepted"])
+        
+        # Set listing to unavailable
+        listing.available = False
+        listing.save(update_fields=["available"])
+        
+        # Get all active chats for this listing
+        all_chats_excluding_accepted = Chat.objects.filter(listing=listing, active=True).exclude(id=chat_id)
+        
+        for chat in all_chats_excluding_accepted:
+            # Mark all chats as inactive
+            chat.active = False
+            chat.save(update_fields=["active"])
 
-    messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
+            buyer = chat.created_by
+            if buyer != request.user:
+                if chat.id == accepted_chat.id:
+                    # This request was accepted
+                    Notification.objects.create(
+                        user=buyer,
+                        type='request_approved',
+                        related_id=listing.id,
+                        message=f"Good news! Your request for '{listing.title}' has been approved by {__get_nickname(request.user)}."
+                    )
+                else:
+                    # Someone else got it, so this request is canceled
+                    Notification.objects.create(
+                        user=buyer,
+                        type='request_status_change',
+                        related_id=listing.id,
+                        message=f"The listing '{listing.title}' is no longer available. Your request has been canceled."
+                    )
 
-    context = {
-        'chat': accepted_chat, 
-        'user':request.user, 
-        'messages':messages,
-    }
+        messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
 
-    return render(request, 'marketplace/chat.html', context)
+        context = {
+            'chat': accepted_chat, 
+            'user':request.user, 
+            'messages':messages,
+        }
+
+        return render(request, 'marketplace/chat.html', context)
+    else:
+        return redirect('my_chats')
 
 @login_required
 @require_POST
 @not_suspended
 def cancel_listing_request(request, listing_id, chat_id):
     chat = get_object_or_404(Chat,id=chat_id)
-    listing = get_object_or_404(Listing, id=listing_id)
-    chat.active = False
-    chat.accepted = False
-    chat.save(update_fields=["active", "accepted"])
 
-    listing.available = True
-    listing.save(update_fields=["available"])
-    
-    #requester cancels
-    if chat.listing.owner != request.user:
-        Notification.objects.create(
-            user=chat.listing.owner,
-            type='request_canceled',
-            related_id=chat.listing.id,
-            message=f"{__get_nickname(request.user)} has canceled their request for '{chat.listing.title}'."
-        )
-    else: #owner cancels
-        other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
-        Notification.objects.create(
-                    user=other_userchat.user,
-                    type='request_canceled',
-                    related_id=chat.listing.id,
-                    message=f"Your request for '{chat.listing.title}' has been canceled."
-                )
+    if (chat.active): # Make sure chat wasn't canceled before the page reloaded
+        listing = get_object_or_404(Listing, id=listing_id)
+        chat.active = False
+        chat.accepted = False
+        chat.save(update_fields=["active", "accepted"])
+
+        listing.available = True
+        listing.save(update_fields=["available"])
+        
+        #requester cancels
+        if chat.listing.owner != request.user:
+            Notification.objects.create(
+                user=chat.listing.owner,
+                type='request_canceled',
+                related_id=chat.listing.id,
+                message=f"{__get_nickname(request.user)} has canceled their request for '{chat.listing.title}'."
+            )
+        else: #owner cancels
+            other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
+            Notification.objects.create(
+                        user=other_userchat.user,
+                        type='request_canceled',
+                        related_id=chat.listing.id,
+                        message=f"Your request for '{chat.listing.title}' has been canceled."
+                    )
     return redirect('my_chats')
 
 @login_required
@@ -593,16 +599,18 @@ def cancel_listing_request(request, listing_id, chat_id):
 @not_suspended
 def finish_listing_request(request, chat_id):
     chat = get_object_or_404(Chat,id=chat_id)
-    chat.active = False
-    chat.save(update_fields=["active"])
-    
-    other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
-    Notification.objects.create(
-                user=other_userchat.user,
-                type='request_canceled',
-                related_id=chat.listing.id,
-                message=f"Your request for '{chat.listing.title}' has been finished."
-            )
+
+    if (chat.active): # Make sure chat wasn't canceled before the page reloaded
+        chat.active = False
+        chat.save(update_fields=["active"])
+        
+        other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
+        Notification.objects.create(
+                    user=other_userchat.user,
+                    type='request_canceled',
+                    related_id=chat.listing.id,
+                    message=f"Your request for '{chat.listing.title}' has been finished."
+                )
     
     return redirect('my_chats')
 
