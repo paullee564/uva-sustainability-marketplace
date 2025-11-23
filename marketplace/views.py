@@ -560,8 +560,6 @@ def cancel_listing_request(request, chat_id):
     chat = get_object_or_404(Chat,id=chat_id)
     chat.active = False
     chat.save(update_fields=["active"])
-
-    other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
     
     #requester cancels
     if chat.listing.owner != request.user:
@@ -572,6 +570,7 @@ def cancel_listing_request(request, chat_id):
             message=f"{__get_nickname(request.user)} has canceled their request for '{chat.listing.title}'."
         )
     else: #owner cancels
+        other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
         Notification.objects.create(
                     user=other_userchat.user,
                     type='request_canceled',
@@ -580,7 +579,23 @@ def cancel_listing_request(request, chat_id):
                 )
     return redirect('my_chats')
 
-User = get_user_model()
+@login_required
+@require_POST
+@not_suspended
+def finish_listing_request(request, chat_id):
+    chat = get_object_or_404(Chat,id=chat_id)
+    chat.active = False
+    chat.save(update_fields=["active"])
+    
+    other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
+    Notification.objects.create(
+                user=other_userchat.user,
+                type='request_canceled',
+                related_id=chat.listing.id,
+                message=f"Your request for '{chat.listing.title}' has been finished."
+            )
+    
+    return redirect('my_chats')
 
 @login_required
 def notifications_list(request):
