@@ -448,7 +448,13 @@ def create_chat(request):
             if (not chat.active):
                 chat.active = True
                 chat.save(update_fields=["active"])
-            return redirect(f'/chat/{user_chat.first().chat.id}/')
+            Notification.objects.create(
+                user=other_user,
+                type='item_request',
+                related_id=chat.id,
+                message=f"{__get_nickname(request.user)} has requested your listing '{listing.title}'."
+            )
+            return redirect(f'/chat/{chat.id}/')
 
     # Chat does not already exist
     new_chat = Chat.objects.create(listing = listing, created_by = request.user, name = f"Item Request for {listing.title}")
