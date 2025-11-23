@@ -511,6 +511,10 @@ def toggle_user_suspension(request, user_id):
 def accept_listing_request(request, listing_id, chat_id):
     listing = get_object_or_404(Listing, id=listing_id)
     accepted_chat = get_object_or_404(Chat, id=chat_id, listing=listing)
+
+    # Set the chat to accepted
+    accepted_chat.accepted = True
+    accepted_chat.save(update_fields=["accepted"])
     
     # Get all active chats for this listing
     all_chats_excluding_accepted = Chat.objects.filter(listing=listing, active=True).exclude(id=chat_id)

@@ -90,6 +90,7 @@ class Chat(models.Model):
     active = models.BooleanField(default=True)
     name = models.CharField(max_length = 130, blank=True, null=True)
     is_custom_chat = models.BooleanField(default=False)
+    accepted = models.BooleanField(default=False)
     
     def __str__(self):
         return f"{self.name}"
