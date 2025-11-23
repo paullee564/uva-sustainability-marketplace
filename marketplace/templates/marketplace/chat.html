@@ -34,7 +34,7 @@ Notes: Used the Websockets communication and HTML from this tutorial.
   {% if not chat.is_custom_chat %}
     <div style="margin-bottom: 10px;">
       {% if not chat.created_by == user %}
-      <form method="POST" action="{% url 'accept_listing_request' chat.listing.id %}">
+      <form method="POST" action="{% url 'accept_listing_request' chat.listing.id chat.id %}">
         {% csrf_token %}
         <button type="submit" class="btn btn-primary" 
         onclick="return confirm('Are you sure you want to accept this item request? This will mark the listing as unavailable and close all item list request chats for this item.');">
