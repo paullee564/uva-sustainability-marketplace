@@ -34,8 +34,7 @@ Notes: Used the Websockets communication and HTML from this tutorial.
       {% if not chat.created_by == user %}
       <form method="POST" action="{% url 'accept_listing_request' chat.listing.id chat.id %}">
         {% csrf_token %}
-        <button type="submit" class="btn btn-primary" 
-        onclick="return confirm('Are you sure you want to accept this item request? This will mark the listing as unavailable and close all item list request chats for this item.');">
+        <button type="submit" onclick="acceptRequest(event)" class="btn btn-primary" >
             Accept Item Request
         </button>
       </form>
@@ -45,8 +44,7 @@ Notes: Used the Websockets communication and HTML from this tutorial.
     <div style="margin-bottom: 10px;">
       <form method="POST" action="{% url 'cancel_listing_request' chat.id %}">
         {% csrf_token %}
-        <button type="submit" class="btn btn-delete" 
-        onclick="return confirm('Are you sure you want to cancel this item request? This will close the chat.');">
+        <button type="submit" onclick="cancelRequest(event)" class="btn btn-delete">
             Cancel Item Request
         </button>
       </form>
@@ -91,6 +89,28 @@ Notes: Used the Websockets communication and HTML from this tutorial.
           messageInputDom.value = '';
         }
     };
+
+   function acceptRequest(e) {
+      if (!confirm('Are you sure you want to accept this item request? This will mark the listing as unavailable and close all item list request chats for this item.')) {
+        e.preventDefault();  
+        return;
+      }
+      chatSocket.send(JSON.stringify({
+            'message': "** Item Request Accepted **",
+            'user_id': '{{ user.id }}',
+      }));
+   }
+
+   function cancelRequest(e) {
+      if (!confirm('Are you sure you want to cancel this item request? This will close the chat.')) {
+        e.preventDefault();  
+        return;
+      }
+      chatSocket.send(JSON.stringify({
+            'message': "** The item request was canceled. Please exit the chat. **",
+            'user_id': '{{ user.id }}',
+      }));
+   }
   </script>
 </section>
 {% endblock %}
