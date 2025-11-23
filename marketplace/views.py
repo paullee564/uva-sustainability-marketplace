@@ -5,7 +5,7 @@ from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
 from django.contrib import messages as dj_messages
 from .models import Listing, Message, Chat, UserChat, CustomUser, Notification
-from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
+from .forms import ListingForm, CustomUserEditForm
 from django.http import HttpResponseForbidden
 from django.contrib.auth import get_user_model, logout
 
@@ -551,14 +551,24 @@ def cancel_listing_request(request, chat_id):
     chat = get_object_or_404(Chat,id=chat_id)
     chat.active = False
     chat.save(update_fields=["active"])
-    #Send notification to listing owner
-    if chat.listing and chat.listing.owner != request.user:
+
+    other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
+    
+    #requester cancels
+    if chat.listing.owner != request.user:
         Notification.objects.create(
             user=chat.listing.owner,
             type='request_canceled',
             related_id=chat.listing.id,
             message=f"{__get_nickname(request.user)} has canceled their request for '{chat.listing.title}'."
         )
+    else: #owner cancels
+        Notification.objects.create(
+                    user=other_userchat.user,
+                    type='request_canceled',
+                    related_id=chat.listing.id,
+                    message=f"Your request for '{chat.listing.title}' has been canceled."
+                )
     return redirect('my_chats')
 
 User = get_user_model()
