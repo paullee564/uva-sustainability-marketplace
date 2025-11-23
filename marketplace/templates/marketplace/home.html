@@ -156,6 +156,15 @@
         <a href="/accounts/google/login/" class="btn btn-primary">Sign in with Google</a>
         <a href="{% url 'explore' %}" class="btn btn-secondary">Explore Listings →</a>
     </div>
+    {% block content %}
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages|slice:":1" %}
+                <strong>{{ message.author.nickname}}</strong>  {{ message.content }}
+            {% endfor %}
+        </ul>
+    {% endif %}
+    {% endblock content %}
 </header>
 
 <div class="container landing-pitch-section">

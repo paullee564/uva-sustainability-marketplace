@@ -1,6 +1,5 @@
 {% extends 'marketplace/base_moderator.html' %} 
 {% block content %}
-
 <style>
 th, td {
     padding: 6px;
@@ -12,6 +11,7 @@ tr {
 }
 
 </style>
+
 
 <h2>Moderator User Management</h2>
 
@@ -43,6 +43,7 @@ tr {
                     {% csrf_token %}
                     <button type="submit" class="btn 
                         {% if user_obj.is_suspended %}btn-primary{% else %}btn-delete{% endif %}">
+
                         {% if user_obj.is_suspended %}UNSUSPEND{% else %}SUSPEND{% endif %}
                     </button>
                 </form>

@@ -20,10 +20,13 @@ urlpatterns = [
     path('listing/delete/<int:listing_id>/', views.delete_listing, name='delete_listing'),
     path('listing/delete-selected', views.delete_selected, name='delete_selected'),
     path('listing/flag/<int:listing_id>/', views.flag_listing, name='flag_listing'),
-    path('listing/<int:listing_id>/accept/', views.accept_listing_request, name='accept_listing_request'),
-    path('listing/<int:chat_id>/cancel/', views.cancel_listing_request, name='cancel_listing_request'),    
+    path('listing/<int:listing_id>/accept/<int:chat_id>/', views.accept_listing_request, name='accept_listing_request'),
+    path('listing/<int:chat_id>/cancel/', views.cancel_listing_request, name='cancel_listing_request'),
     path('moderator/users/', views.moderator_user_list, name='moderator_user_list'),
+    path('notifications/', views.notifications_list, name='notifications_list'),
+    path('notifications/read/<int:pk>/', views.mark_notification_read, name='mark_notification_read'),
     path('moderator/suspend/<int:user_id>/', views.toggle_user_suspension, name='toggle_user_suspension'),
+
 
     # Messaging
     path('my-chats/', views.my_chats, name="my_chats"),

@@ -90,9 +90,9 @@ class Chat(models.Model):
     active = models.BooleanField(default=True)
     name = models.CharField(max_length = 130, blank=True, null=True)
     is_custom_chat = models.BooleanField(default=False)
-
+    
     def __str__(self):
-        return f"{self.id}"
+        return f"{self.name}"
     
 class Message(models.Model):
     author = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
@@ -109,3 +109,24 @@ class UserChat(models.Model):
 
     def __str__(self):
         return f"{self.chat}-{self.user}"
+    
+class Notification(models.Model):
+    user = models.ForeignKey('CustomUser', on_delete=models.CASCADE, related_name='notifications')
+    TYPE_CHOICES = [
+        ('item_request', 'Item Request Received'),
+        ('request_approved', 'Request Approved'),
+        ('request_canceled', 'Request Canceled'),
+        ('request_status_change', 'Request Status Changed'),
+        ('new_message', 'New Message in Chat'),
+        ('suspension', 'Account Suspension'),
+        ('custom_chat_invite', 'Added to Custom Chat'),
+    ]
+    type = models.CharField(max_length=50, choices=TYPE_CHOICES)
+
+    related_id = models.IntegerField(null=True, blank=True)  
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"Notification for {self.user.nickname} - {self.type}"

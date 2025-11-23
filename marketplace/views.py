@@ -4,10 +4,12 @@ from django.contrib.auth.decorators import login_required
 from django.urls import NoReverseMatch
 from django.http import HttpResponseForbidden
 from django.contrib import messages as dj_messages
-from .models import Listing, Message, Chat, UserChat, CustomUser
-from .forms import ListingForm, CustomUserEditForm, WelcomeProfileForm
+from .models import Listing, Message, Chat, UserChat, CustomUser, Notification
+from .forms import ListingForm, CustomUserEditForm
 from django.http import HttpResponseForbidden
-from django.contrib.auth import logout
+from django.contrib.auth import get_user_model, logout
+
+
 from django.views.decorators.http import require_POST
 
 def __is_moderator(user):
@@ -33,6 +35,9 @@ def __get_non_moderator_users(current_user, exclude_self = True):
             non_moderator_users.append(user)
 
     return non_moderator_users
+
+def __get_nickname(user):
+    return user.nickname if hasattr(user, 'nickname') and user.nickname else user.username
     
 def moderator_required(view_func):
     def wrapper(request, *args, **kwargs):
@@ -70,6 +75,11 @@ def explore(request):
 def post_login(request):
     user = request.user
 
+    if user.is_suspended:
+        list(dj_messages.get_messages(request))  # Clear existing messages
+        logout(request)
+        dj_messages.error(request, "Your account has been suspended.")
+        return redirect('home')
     # First-time onboarding
     if hasattr(user, 'onboarding_complete') and not user.onboarding_complete:
         return redirect('welcome')
@@ -116,7 +126,6 @@ def user_home(request):
 @login_required
 @moderator_required
 def moderator_home(request):
-    """Moderator's home page"""
     return render(request, 'marketplace/moderator_home.html')
 
 @login_required
@@ -387,8 +396,15 @@ def create_custom_chat(request):
     UserChat.objects.create(user = request.user, chat = new_chat)
 
     for user_id in selected_user_ids:
-        UserChat.objects.create(user = CustomUser.objects.get(id=user_id), chat = new_chat)
+        added_user = CustomUser.objects.get(id=user_id)
+        UserChat.objects.create(user = added_user, chat = new_chat)
 
+        Notification.objects.create(
+            user=added_user,
+            type='custom_chat_invite',
+            related_id=new_chat.id,
+            message=f"{__get_nickname(request.user)} added you to a new custom chat: '{chat_name}'."
+        )
     return redirect('my_chats')
 
 @login_required
@@ -432,13 +448,25 @@ def create_chat(request):
             if (not chat.active):
                 chat.active = True
                 chat.save(update_fields=["active"])
-            return redirect(f'/chat/{user_chat.first().chat.id}/')
+            Notification.objects.create(
+                user=other_user,
+                type='item_request',
+                related_id=chat.id,
+                message=f"{__get_nickname(request.user)} has requested your listing '{listing.title}'."
+            )
+            return redirect(f'/chat/{chat.id}/')
 
     # Chat does not already exist
     new_chat = Chat.objects.create(listing = listing, created_by = request.user, name = f"Item Request for {listing.title}")
     UserChat.objects.create(user = other_user, chat = new_chat)
     UserChat.objects.create(user = request.user, chat = new_chat)
 
+    Notification.objects.create(
+        user=other_user,
+        type='item_request',
+        related_id=new_chat.id,
+        message=f"{__get_nickname(request.user)} has requested your listing '{listing.title}'."
+    )
     return redirect(f'/chat/{new_chat.id}/')
 
 @login_required
@@ -480,19 +508,40 @@ def toggle_user_suspension(request, user_id):
 @login_required
 @require_POST
 @not_suspended
-def accept_listing_request(request, listing_id):
-    listing = get_object_or_404(Listing,id=listing_id)
-    if listing.owner != request.user:
-        dj_messages.error(request, "You do not have permission to accept this listing request.")
-    else:
-        listing.available = False
-        listing.save(update_fields=["available"])
+def accept_listing_request(request, listing_id, chat_id):
+    listing = get_object_or_404(Listing, id=listing_id)
+    accepted_chat = get_object_or_404(Chat, id=chat_id, listing=listing)
+    
+    # Mark listing as unavailable
+    listing.available = False
+    listing.save(update_fields=["available"])
 
-        chats = Chat.objects.filter(listing=listing, active=True)
-        for chat in chats:
-            chat.active = False
-            chat.save(update_fields=["active"])
+    # Get all active chats for this listing
+    all_chats = Chat.objects.filter(listing=listing, active=True)
+    
+    for chat in all_chats:
+        # Mark all chats as inactive
+        chat.active = False
+        chat.save(update_fields=["active"])
 
+        buyer = chat.created_by
+        if buyer != request.user:
+            if chat.id == accepted_chat.id:
+                # This request was accepted
+                Notification.objects.create(
+                    user=buyer,
+                    type='request_approved',
+                    related_id=listing.id,
+                    message=f"Good news! Your request for '{listing.title}' has been approved by {__get_nickname(request.user)}."
+                )
+            else:
+                # Someone else got it, so this request is canceled
+                Notification.objects.create(
+                    user=buyer,
+                    type='request_status_change',
+                    related_id=listing.id,
+                    message=f"The listing '{listing.title}' is no longer available. Your request has been canceled."
+                )
     return redirect('my_chats')
 
 @login_required
@@ -502,4 +551,52 @@ def cancel_listing_request(request, chat_id):
     chat = get_object_or_404(Chat,id=chat_id)
     chat.active = False
     chat.save(update_fields=["active"])
+
+    other_userchat = UserChat.objects.exclude(user = request.user).filter(chat = chat).get()
+    
+    #requester cancels
+    if chat.listing.owner != request.user:
+        Notification.objects.create(
+            user=chat.listing.owner,
+            type='request_canceled',
+            related_id=chat.listing.id,
+            message=f"{__get_nickname(request.user)} has canceled their request for '{chat.listing.title}'."
+        )
+    else: #owner cancels
+        Notification.objects.create(
+                    user=other_userchat.user,
+                    type='request_canceled',
+                    related_id=chat.listing.id,
+                    message=f"Your request for '{chat.listing.title}' has been canceled."
+                )
     return redirect('my_chats')
+
+User = get_user_model()
+
+@login_required
+def notifications_list(request):
+
+    new_notifications = list(
+        Notification.objects.filter(user=request.user, is_read=False).order_by('-created_at')
+    )
+    
+    seen_notifications = list(Notification.objects.filter(
+        user=request.user,
+        is_read=True
+    ).order_by('-created_at')[:20])
+
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+    
+    context = {
+        'new_notifications': new_notifications,
+        'seen_notifications': seen_notifications,
+        'new_count': len(new_notifications),
+    }
+    return render(request, 'marketplace/notifications_list.html', context)
+
+@login_required
+def mark_notification_read(request, pk):
+    notification = get_object_or_404(Notification, pk=pk, user=request.user)
+    notification.is_read = True
+    notification.save()
+    return redirect('notifications_list')
