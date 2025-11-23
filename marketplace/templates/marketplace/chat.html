@@ -61,7 +61,7 @@ Notes: Used the Websockets communication and HTML from this tutorial.
 
     <div style="margin-bottom: 10px;">
       <p> No longer interested? Cancel the Item Request to end this chat. </p>
-      <form method="POST" action="{% url 'cancel_listing_request' chat.id %}">
+      <form method="POST" action="{% url 'cancel_listing_request' chat.listing.id chat.id %}">
         {% csrf_token %}
         <button type="submit" onclick="cancelRequest(event)" class="btn btn-delete">
             Cancel Item Request

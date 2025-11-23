@@ -516,6 +516,10 @@ def accept_listing_request(request, listing_id, chat_id):
     accepted_chat.accepted = True
     accepted_chat.save(update_fields=["accepted"])
     
+    # Set listing to unavailable
+    listing.available = False
+    listing.save(update_fields=["available"])
+    
     # Get all active chats for this listing
     all_chats_excluding_accepted = Chat.objects.filter(listing=listing, active=True).exclude(id=chat_id)
     
@@ -556,10 +560,15 @@ def accept_listing_request(request, listing_id, chat_id):
 @login_required
 @require_POST
 @not_suspended
-def cancel_listing_request(request, chat_id):
+def cancel_listing_request(request, listing_id, chat_id):
     chat = get_object_or_404(Chat,id=chat_id)
+    listing = get_object_or_404(Listing, id=listing_id)
     chat.active = False
-    chat.save(update_fields=["active"])
+    chat.accepted = False
+    chat.save(update_fields=["active", "accepted"])
+
+    listing.available = True
+    listing.save(update_fields=["available"])
     
     #requester cancels
     if chat.listing.owner != request.user:
