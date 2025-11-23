@@ -512,14 +512,10 @@ def accept_listing_request(request, listing_id, chat_id):
     listing = get_object_or_404(Listing, id=listing_id)
     accepted_chat = get_object_or_404(Chat, id=chat_id, listing=listing)
     
-    # Mark listing as unavailable
-    listing.available = False
-    listing.save(update_fields=["available"])
-
     # Get all active chats for this listing
-    all_chats = Chat.objects.filter(listing=listing, active=True)
+    all_chats_excluding_accepted = Chat.objects.filter(listing=listing, active=True).exclude(id=chat_id)
     
-    for chat in all_chats:
+    for chat in all_chats_excluding_accepted:
         # Mark all chats as inactive
         chat.active = False
         chat.save(update_fields=["active"])
@@ -542,7 +538,16 @@ def accept_listing_request(request, listing_id, chat_id):
                     related_id=listing.id,
                     message=f"The listing '{listing.title}' is no longer available. Your request has been canceled."
                 )
-    return redirect('my_chats')
+
+    messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
+
+    context = {
+        'chat': accepted_chat, 
+        'user':request.user, 
+        'messages':messages,
+    }
+
+    return render(request, 'marketplace/chat.html', context)
 
 @login_required
 @require_POST
