@@ -49,12 +49,25 @@ class ChatConsumer(AsyncWebsocketConsumer):
         for userchat in userchats:
             if (userchat.user.id != user.id):
                 print(userchat.user.nickname)
-                await sync_to_async(Notification.objects.create)(
-                        user=userchat.user,
-                        type='new_message',
-                        related_id=self.room_name,
-                        message=f"New message in '{chat.name}'."
-                        )
+                latest_notification = await sync_to_async(lambda:  
+                    Notification.objects.filter(user = userchat.user).order_by('-created_at').first()
+                )()
+                print(f"{latest_notification.type == 'new_message' } {latest_notification.related_id == int(self.room_name)} { latest_notification.is_read} {latest_notification.related_id} {self.room_name}")
+                
+                #  Only send one new message notification in sequence
+                if (not (latest_notification.type == 'new_message' 
+                    and latest_notification.related_id == int(self.room_name))
+                    or (latest_notification.type == 'new_message' 
+                    and latest_notification.related_id == int(self.room_name)
+                    and latest_notification.is_read)
+                    ):
+                    print("Notification sent")
+                    await sync_to_async(Notification.objects.create)(
+                            user=userchat.user,
+                            type='new_message',
+                            related_id=self.room_name,
+                            message=f"New messages in '{chat.name}'."
+                            )
 
         # Send to WebSocket group
         await self.channel_layer.group_send(
