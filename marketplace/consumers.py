@@ -5,7 +5,7 @@
 # Now uses nicknames in chat unless no nicknames are provided.
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
-from .models import Message, CustomUser, Chat
+from .models import Message, CustomUser, Chat, UserChat, Notification
 from asgiref.sync import sync_to_async
 
 class ChatConsumer(AsyncWebsocketConsumer):
@@ -33,11 +33,28 @@ class ChatConsumer(AsyncWebsocketConsumer):
         user = await sync_to_async(CustomUser.objects.get)(id=user_id)
         chat = await sync_to_async(Chat.objects.get)(id=self.room_name)
 
+        # Determine display name (nickname preferred)
+        user_display_name = user.nickname if user.nickname else user.first_name
+
         # Save message in DB
         await sync_to_async(Message.objects.create)(author=user, content=message, chat=chat)
 
-        # Determine display name (nickname preferred)
-        user_display_name = user.nickname if user.nickname else user.first_name
+        # Send notification to other user
+        userchats = await sync_to_async(lambda: list(
+            UserChat.objects
+            .select_related("user")
+            .filter(chat=chat)
+        ))()
+
+        for userchat in userchats:
+            if (userchat.user.id != user.id):
+                print(userchat.user.nickname)
+                await sync_to_async(Notification.objects.create)(
+                        user=userchat.user,
+                        type='new_message',
+                        related_id=self.room_name,
+                        message=f"New message in '{chat.name}'."
+                        )
 
         # Send to WebSocket group
         await self.channel_layer.group_send(
@@ -48,11 +65,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 "user_display_name": user_display_name
             }
         )
-        print("point1")
+        print("Message sent")
 
     # Receive message broadcasted from group
     async def chat_message(self, event):
-        print("point2")
+        print("Message received")
 
         message = event["message"]
         user_display_name = event["user_display_name"]
