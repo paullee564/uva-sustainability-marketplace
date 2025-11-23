@@ -563,13 +563,14 @@ def notifications_list(request):
     new_notifications = list(
         Notification.objects.filter(user=request.user, is_read=False).order_by('-created_at')
     )
-    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
     
-    seen_notifications = Notification.objects.filter(
+    seen_notifications = list(Notification.objects.filter(
         user=request.user,
         is_read=True
-    ).order_by('-created_at')[:20]
+    ).order_by('-created_at')[:20])
 
+    Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
+    
     context = {
         'new_notifications': new_notifications,
         'seen_notifications': seen_notifications,

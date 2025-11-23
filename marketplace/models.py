@@ -140,4 +140,4 @@ class Notification(models.Model):
     is_read = models.BooleanField(default=False)
 
     def __str__(self):
-        return f"Notification for {self.recipient.username} - {self.type}"
+        return f"Notification for {self.user.nickname} - {self.type}"
