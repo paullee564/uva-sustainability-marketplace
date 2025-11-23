@@ -90,20 +90,9 @@ class Chat(models.Model):
     active = models.BooleanField(default=True)
     name = models.CharField(max_length = 130, blank=True, null=True)
     is_custom_chat = models.BooleanField(default=False)
-
-    def get_chat_title(self):
-        if self.listing:
-            return self.listing.title
-        elif self.custom_chat_name:
-            return self.custom_chat_name
-        else:
-            return "Chat"
-    
-    def is_listing_chat(self):
-        return self.listing is not None
     
     def __str__(self):
-        return f"{self.id}"
+        return f"{self.name}"
     
 class Message(models.Model):
     author = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
