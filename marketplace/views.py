@@ -93,6 +93,13 @@ def post_login(request):
     except NoReverseMatch:
         return redirect('home')
 
+
+# AI Citation
+    # Description: The ability to filter listings based on categories, conditions, and owners. 
+    # AI Use: Generated with ChatGPT on 2025-11-14.
+    # Prompt: "Now I am adding a new feature: filtering by conditions/categories for user_home.html, which has all of the listings. I am thinking of creating a new page for filtering, and users will see checkboxes for each condition/category in order to filter the listings. Do you think it is a good plan?"
+    # Notes: AI generated the idea to modify the code below. Essentially, it was adding selected_categories and selected_conditions as variables. AI generated a short code snippet to modify the code in user_home.html where it is a dropdown selection boxes to select desired categories and conditions. I integrated the idea with the existing search feature. 
+
 @login_required
 @not_suspended
 def user_home(request):
@@ -277,6 +284,12 @@ def mod_listings(request):
     }
     return render(request, 'marketplace/moderator_listings.html', context)
 
+# AI Citation
+# Description: The ability to edit a listing in my_listings page
+# AI Use: Generated with ChatGPT on 2025-10-30.
+# Prompt: "I want to add the ability to edit a listing, how should I start."
+# Notes: AI generated part of the code below. Since we already have a ListingForm, when users click the "edit" button, it sends a POST requst and users will be able to see fields with existing values in the edit view, just as if they are creating a new listing.
+
 @login_required
 @not_suspended
 def edit_listing(request, listing_id):
@@ -302,6 +315,13 @@ def edit_listing(request, listing_id):
 
     return render(request, 'marketplace/edit_listing.html', context)
 
+
+# AI Citation
+# Description: The ability to delete a listing in my_listings page
+# AI Use: Generated with ChatGPT on 2025-10-31.
+# Prompt: "Now I want to add the ability to delete a listing, similar to edit listings, there will be button for each listing. How can I implement that?"
+# Notes: AI generated part of the code below. Very similar to edit listing. There is a delete confirmation page since this is a relatively dangerous operation. This view also checks if the current user is moderator or the owner of the listing. If not, user will be directed back to the home page with no changes done. 
+
 @login_required
 @not_suspended
 def delete_listing(request, listing_id):
@@ -326,6 +346,12 @@ def delete_listing(request, listing_id):
     }
         
     return render(request, 'marketplace/delete_confirmation.html', context)
+
+# AI Citation
+# Description: The ability to delete selected listings in my_listings page
+# AI Use: Generated with ChatGPT on 2025-10-31.
+# Prompt: "I want to be able to select the cards and delete them all. Explain how can I implement this."
+# Notes: AI generated part of the code below. Added checkboxes in my_listings.html to allow the ability to send POST request with multiple listings (just ids). Then based on those IDs, get these listings and delete them one at the time. Once again, the user has to be moderator or the owner of the listings, or the delete will fail. 
 
 @login_required
 @not_suspended
@@ -468,6 +494,12 @@ def create_chat(request):
         message=f"{__get_nickname(request.user)} has requested your listing '{listing.title}'."
     )
     return redirect(f'/chat/{new_chat.id}/')
+
+# AI Citation
+# Description: The ability to flag a listing. 
+# AI Use: Generated with ChatGPT on 2025-11-09.
+# Prompt: "I want to add the ability to flag a listing for listings listed in listings.html. Explain the approach I should take."
+# Notes: AI generated part of the code below. The AI gave multiple options, I selected the best one for this project. I also followed AI by adding a new attribute in Listing model called "flagged_by", which tracks a list of users flagged the listing. Within moderator_listing, I followed AI by added a filter option to display listing with at least one flagging. 
 
 @login_required
 @not_suspended
