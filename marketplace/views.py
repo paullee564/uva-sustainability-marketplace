@@ -440,7 +440,7 @@ def create_custom_chat(request):
             related_id=new_chat.id,
             message=f"{__get_nickname(request.user)} added you to a new custom chat: '{chat_name}'."
         )
-    return redirect('my_chats')
+    return redirect(f'/chat/{new_chat.id}/')
 
 @login_required
 @not_suspended  
