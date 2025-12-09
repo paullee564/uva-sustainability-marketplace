@@ -50,11 +50,11 @@ Notes: Used the Websockets communication and HTML from this tutorial.
         </div>
       {% else %} <!-- Finish an accepted item request -->
         <div style="margin-bottom: 10px;">
-          <p> Finished with the transaction and no longer need to chat? Finish the Item Request to end the chat and hide it from your My Chats page. </p>
+          <p> Finished with the transaction and no longer need to chat? Close the chat to hide it from your My Chats page. </p>
           <form method="POST" action="{% url 'finish_listing_request' chat.id %}">
             {% csrf_token %}
-            <button type="finish" onclick="finishRequest(event)" class="btn btn-primary" >
-                Finish Item Request
+            <button type="finish" onclick="closeChat(event)" class="btn btn-primary" >
+                Close Chat
             </button>
           </form>
         </div>
@@ -133,13 +133,13 @@ Notes: Used the Websockets communication and HTML from this tutorial.
       }));
    }
 
-   function finishRequest(e) {
-      if (!confirm('Are you sure you want to finish this item request? This will close the chat.')) {
+   function closeChat(e) {
+      if (!confirm('Are you sure you want to close the chat? You will not be able to return.')) {
         e.preventDefault();  
         return;
       }
       chatSocket.send(JSON.stringify({
-            'message': "** The item request was finished. Please exit the chat. **",
+            'message': "** The chat was closed. Please exit the chat. **",
             'user_id': '{{ user.id }}',
       }));
    }
