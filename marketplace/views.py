@@ -237,7 +237,7 @@ def delete_account(request):
 @not_suspended
 def user_public_profile(request, user_id):
     profile_user = get_object_or_404(CustomUser, id=user_id)
-    user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
+    user_listings = Listing.objects.filter(owner=profile_user, available=True).order_by('-created_at')
 
     base_template = __get_base_template(request.user)
     context = {
