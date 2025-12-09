@@ -7,7 +7,7 @@ from django.contrib import messages as dj_messages
 from .models import Listing, Message, Chat, UserChat, CustomUser, Notification
 from .forms import ListingForm, CustomUserEditForm
 from django.http import HttpResponseForbidden
-from django.contrib.auth import get_user_model, logout
+from django.contrib.auth import logout
 
 
 from django.views.decorators.http import require_POST
@@ -213,7 +213,16 @@ def welcome(request):
             dj_messages.success(request, "Profile saved.")
                 
     form = CustomUserEditForm(instance=request.user)
-    return render(request, 'marketplace/welcome.html', {"form": form})
+    first_name = request.user.first_name
+    last_name = request.user.last_name
+
+    context = {
+        "form": form,
+        "first_name":first_name,
+        "last_name":last_name,
+    }
+
+    return render(request, 'marketplace/welcome.html', context)
 
 @login_required
 @not_suspended
