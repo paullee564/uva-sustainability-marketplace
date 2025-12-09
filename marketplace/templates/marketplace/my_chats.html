@@ -92,8 +92,6 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
           {% for user in other_user_map|get_item:chat.id %}
           <a href="{% url 'user_public_profile' user.id  %}"> {{ user.nickname }} </a>
           {% endfor %}
-      {% empty %}
-        <p>No chats yet! No one has requested your listings yet.</p>
       {% endfor %}
     </div>
   </body>
