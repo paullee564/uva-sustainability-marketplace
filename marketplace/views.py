@@ -394,10 +394,10 @@ def delete_selected(request):
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
-    chats_by_me = chats.filter(created_by = request.user).exclude(listing__isnull=True)
-    chats_not_by_me = chats.exclude(created_by = request.user).exclude(listing__isnull=True)
+    chats_by_me = chats.filter(created_by = request.user).exclude(is_custom_chat=True)
+    chats_not_by_me = chats.exclude(created_by = request.user).exclude(is_custom_chat=True)
     users = __get_non_moderator_users(request.user, True)
-    custom_chats = Chat.objects.filter(is_custom_chat=True)
+    custom_chats = chats.filter(is_custom_chat=True)
 
     # Create a map of {chat: list of other users in the chat}
     other_user_chats = UserChat.objects.filter(chat__in=chats).exclude(user=request.user)
