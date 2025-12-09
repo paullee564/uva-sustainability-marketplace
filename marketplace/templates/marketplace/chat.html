@@ -21,7 +21,9 @@ Notes: Used the Websockets communication and HTML from this tutorial.
   </h2>
 
   <p>
+    {% if not chat.is_custom_chat %}
     This is an Item Request Chat. Use this chat to ask more about the item and arrange to pick up the item.
+    {% endif %}
   </p>
 
     <!-- Load existing messages  -->
