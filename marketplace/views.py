@@ -542,6 +542,25 @@ def moderator_delete_account(request, user_id):
     user = get_object_or_404(CustomUser, id=user_id)
     user.delete()
     return redirect('moderator_user_list')
+
+@login_required
+@moderator_required
+@require_POST
+def moderator_create_chat(request, user_id):
+    # Create chat
+    new_chat = Chat.objects.create(created_by = request.user, name = f"Moderator Chat With {request.user.nickname}", is_custom_chat = True)
+    UserChat.objects.create(user = request.user, chat = new_chat)
+
+    added_user = CustomUser.objects.get(id=user_id)
+    UserChat.objects.create(user = added_user, chat = new_chat)
+
+    Notification.objects.create(
+        user=added_user,
+        type='custom_chat_invite',
+        related_id=new_chat.id,
+        message=f"A moderator wants to chat with you."
+    )
+    return redirect(f'/chat/{new_chat.id}/')
         
 @login_required
 @moderator_required
