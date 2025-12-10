@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Home | UVA Sustainability Marketplace (Moderator)</title>
+    <title> Moderator View | UVA Sustainability Secondhand Store</title>
     
     <link rel="stylesheet" href="{% static 'marketplace/css/base.css' %}" />
     <link rel="stylesheet" href="{% static 'marketplace/css/moderator_base.css' %}" />
@@ -23,11 +23,11 @@
         
         <aside class="navbar">
           <ul>
-            <li><a href="{% url 'moderator_home' %}">Moderator Home</a></li>
+            <li><a href="{% url 'moderator_home' %}">Home</a></li>
             <li><a href="{% url 'moderator_user_list' %}">View Users</a></li>
             <li><a href="{% url 'moderator_listings' %}">View Listings</a></li>
-            <li><a href="#">View Chats</a></li>
-            <li><a href="#">Report History</a></li>
+            <li><a href="{% url 'moderator_chats' %}">View Chats</a></li>
+            <li><a href="{% url 'user_profile' %}">My Profile</a></li>
             <li><a href="{% url 'account_logout' %}">Log Out</a></li>
           </ul>
         </aside>

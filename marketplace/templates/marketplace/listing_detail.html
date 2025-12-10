@@ -1,4 +1,4 @@
-{% extends 'marketplace/base_user.html' %}
+{% extends base_template %}
 {% load static %}
 
 {% block content %}
@@ -19,7 +19,7 @@
   <p><strong>Owner:</strong>
     <a href="{% url 'user_public_profile' listing.owner.id %}">{{ listing.owner.nickname }}</a>
   </p>
-  {% if not is_owner %}
+  {% if not is_owner and listing.available%}
         <a href="{% url 'create_chat' %}?user={{ listing.owner.id }}&listing={{ listing.id }}" class="btn btn-primary">Request Item</a>
     {% endif %}
 </div>

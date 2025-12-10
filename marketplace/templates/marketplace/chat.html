@@ -5,7 +5,7 @@ Source: Adapted from Django Channels documentation tutorial
 Notes: Used the Websockets communication and HTML from this tutorial.
 -->
 
-{% extends 'marketplace/base_user.html' %}
+{% extends base_template %}
 {% load static %}
 
 {% block extra_css %}
@@ -30,12 +30,14 @@ Notes: Used the Websockets communication and HTML from this tutorial.
   <textarea id="chat-log" cols="100" rows="20" readonly>{% for message in messages %}
 {{ message.author.nickname }}: {{ message.content }}{% endfor %}
 </textarea>
+  {% if chat.active %}
   <div class="message_input_container">
     <input id="chat-message-input" class="message_input" type="text" size="100">
     <input id="chat-message-submit" type="submit" class="btn btn-secondary" t zype="button" value="Send">
   </div>
+  {% endif %}
 
-  {% if not chat.is_custom_chat %}
+  {% if not chat.is_custom_chat and chat.active%}
 
     {% if not chat.created_by == user %}
       {% if not chat.accepted %} <!-- Accept item request -->

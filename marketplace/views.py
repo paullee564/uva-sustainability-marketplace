@@ -156,7 +156,13 @@ def add_listing(request):
 @not_suspended
 def listing_detail(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
-    context = {'listing': listing, 'is_owner': listing.owner.id == request.user.id}
+
+    base_template = __get_base_template(request.user)
+    context = {
+        'listing': listing, 
+        'is_owner': listing.owner.id == request.user.id,
+        'base_template': base_template,
+        }
     return render(request, 'marketplace/listing_detail.html', context)
 
 
@@ -177,6 +183,7 @@ def user_profile(request):
     else:
         form = CustomUserEditForm(instance=request.user)
     
+    base_template = __get_base_template(request.user)
     context = {
         'form': form,
         'email': request.user.email,
@@ -187,6 +194,7 @@ def user_profile(request):
         'biography': request.user.biography,
         'giving_away': request.user.giving_away.all(),
         'looking_for': request.user.looking_for.all(),
+        'base_template': base_template,
     }
     
     return render(request, 'marketplace/user_profile.html', context)
@@ -229,8 +237,12 @@ def delete_account(request):
     if request.method == 'POST':
         request.user.delete()
         return redirect('home')
-        
-    return render(request, 'marketplace/delete_account_confirm.html')
+    
+    base_template = __get_base_template(request.user)
+    context = {
+        'base_template':base_template
+    }
+    return render(request, 'marketplace/delete_account_confirm.html', context)
 
 @login_required
 @not_suspended
@@ -250,6 +262,10 @@ def user_public_profile(request, user_id):
 @login_required
 @not_suspended
 def my_listings(request):
+    # navigate moderator away
+    if (__is_moderator(request.user)):
+        return redirect('moderator_listings')
+    
     user = request.user
     query = request.GET.get('q', '')
     available = request.GET.get('available')
@@ -316,9 +332,11 @@ def edit_listing(request, listing_id):
     else:
         form = ListingForm(instance=listing)
 
+    base_template = __get_base_template(request.user)
     context = {
         'form': form,
-        'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html'
+        'is_moderator': is_moderator,
+        'base_template': base_template
     }
 
     return render(request, 'marketplace/edit_listing.html', context)
@@ -348,9 +366,10 @@ def delete_listing(request, listing_id):
         else:
             return redirect('my_listings')
     
+    base_template = __get_base_template(request.user)
     context = {
         'listing': listing,
-        'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html'
+        'base_template': base_template
     }
         
     return render(request, 'marketplace/delete_confirmation.html', context)
@@ -391,6 +410,10 @@ def delete_selected(request):
 @login_required 
 @not_suspended 
 def my_chats(request):
+    # navigate moderator away
+    if (__is_moderator(request.user)):
+        return redirect('moderator_chats')
+
     user_chats = UserChat.objects.filter(user = request.user)
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
     chats_by_me = chats.filter(created_by = request.user).exclude(is_custom_chat=True)
@@ -414,6 +437,37 @@ def my_chats(request):
     }
 
     return render(request, 'marketplace/my_chats.html', context)
+
+@login_required 
+@moderator_required
+def moderator_chats(request):
+    chats = Chat.objects.all().order_by('-created_at')
+    custom_chats = chats.filter(is_custom_chat=True)
+    item_request_chats = chats.filter(is_custom_chat=False)
+    users = CustomUser.objects.all()
+
+    # Create a map of {chat: list of users in the chat}
+    user_chats = UserChat.objects.all()
+    user_map = {chat.id: [] for chat in chats}
+
+    for user_chat in user_chats:
+        user_map[user_chat.chat.id].append(user_chat.user)
+
+    if request.GET.get('showactive') == "1":
+        item_request_chats = item_request_chats.exclude(active=False)
+        show_active = True
+    else:
+        show_active = False
+
+    context = {
+        'item_request_chats':item_request_chats,
+        'custom_chats':custom_chats,
+        'user_map':user_map,
+        'users':users,
+        'show_active': show_active
+    }
+
+    return render(request, 'marketplace/moderator_chats.html', context)
 
 @require_POST
 @login_required
@@ -448,15 +502,16 @@ def chat(request, chat_id):
 
     # Checking if user is allowed in the chat
     allowed_user_ids = UserChat.objects.filter(chat = chat).values_list("user", flat=True)
-    if (request.user.id not in allowed_user_ids):
+    if (request.user.id not in allowed_user_ids and not __is_moderator(request.user)):
         return redirect('user_home')
     
     messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
-
+    base_template = __get_base_template(request.user)
     context = {
         'chat': chat, 
         'user':request.user, 
         'messages':messages,
+        'base_template': base_template,
     }
 
     return render(request, 'marketplace/chat.html', context)
@@ -531,10 +586,62 @@ def flag_listing(request, listing_id):
 
 @login_required
 @moderator_required
+def moderator_flag_listing(request, listing_id):
+    # Flags or unflags a listing
+    listing = get_object_or_404(Listing, id=listing_id)
+
+    if request.user in listing.flagged_by.all():
+        # Unflag all
+        listing.flagged_by.clear()
+        listing.save()
+    else:
+        # Flag if unflagged
+        listing.flagged_by.add(request.user)
+        listing.save()
+
+    return redirect(request.META.get('HTTP_REFERER'))
+
+@login_required
+@moderator_required
 def moderator_user_list(request):
     context = {'users': __get_non_moderator_users(request.user, True)}
     return render(request, 'marketplace/moderator_user_list.html', context)
 
+@login_required
+@moderator_required
+@require_POST
+def moderator_delete_account(request, user_id):
+    user = get_object_or_404(CustomUser, id=user_id)
+    user.delete()
+    return redirect('moderator_user_list')
+
+@login_required
+@moderator_required
+@require_POST
+def moderator_create_chat(request, user_id):
+    added_user = CustomUser.objects.get(id=user_id)
+
+    # Look for existing chats
+    chats = Chat.objects.filter(is_custom_chat = True, created_by = request.user)
+    user_chat = UserChat.objects.filter(chat__in=chats, user = added_user)
+    if (len(user_chat) == 0):
+        # Create chat
+        new_chat = Chat.objects.create(created_by = request.user, name = f"Moderator Chat With {request.user.nickname}", is_custom_chat = True)
+        UserChat.objects.create(user = request.user, chat = new_chat)
+        UserChat.objects.create(user = added_user, chat = new_chat)
+    else:
+        # Get existing chat
+        new_chat = user_chat.first().chat
+
+
+    Notification.objects.create(
+        user=added_user,
+        type='custom_chat_invite',
+        related_id=new_chat.id,
+        message=f"A moderator, {request.user.nickname}, wants to chat with you."
+    )
+    return redirect(f'/chat/{new_chat.id}/')
+        
 @login_required
 @moderator_required
 @require_POST
