@@ -7,7 +7,7 @@ from django.contrib import messages as dj_messages
 from .models import Listing, Message, Chat, UserChat, CustomUser, Notification
 from .forms import ListingForm, CustomUserEditForm
 from django.http import HttpResponseForbidden
-from django.contrib.auth import get_user_model, logout
+from django.contrib.auth import logout
 
 
 from django.views.decorators.http import require_POST
@@ -60,8 +60,7 @@ def home(request):
 
 def explore(request):
     query = request.GET.get('q', '').strip()
-    listings = Listing.objects.all().order_by('-created_at')
-    listings = listings.filter(visibility='public')
+    listings = Listing.objects.filter(available=True, visibility='public').order_by('-created_at')
     if query:
         listings = listings.filter(Q(title__icontains=query) | Q(description__icontains=query))
     context = {
@@ -213,7 +212,16 @@ def welcome(request):
             dj_messages.success(request, "Profile saved.")
                 
     form = CustomUserEditForm(instance=request.user)
-    return render(request, 'marketplace/welcome.html', {"form": form})
+    first_name = request.user.first_name
+    last_name = request.user.last_name
+
+    context = {
+        "form": form,
+        "first_name":first_name,
+        "last_name":last_name,
+    }
+
+    return render(request, 'marketplace/welcome.html', context)
 
 @login_required
 @not_suspended
@@ -228,7 +236,7 @@ def delete_account(request):
 @not_suspended
 def user_public_profile(request, user_id):
     profile_user = get_object_or_404(CustomUser, id=user_id)
-    user_listings = Listing.objects.filter(owner=profile_user).order_by('-created_at')
+    user_listings = Listing.objects.filter(owner=profile_user, available=True).order_by('-created_at')
 
     base_template = __get_base_template(request.user)
     context = {
@@ -385,10 +393,10 @@ def delete_selected(request):
 def my_chats(request):
     user_chats = UserChat.objects.filter(user = request.user)
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
-    chats_by_me = chats.filter(created_by = request.user).exclude(listing__isnull=True)
-    chats_not_by_me = chats.exclude(created_by = request.user).exclude(listing__isnull=True)
+    chats_by_me = chats.filter(created_by = request.user).exclude(is_custom_chat=True)
+    chats_not_by_me = chats.exclude(created_by = request.user).exclude(is_custom_chat=True)
     users = __get_non_moderator_users(request.user, True)
-    custom_chats = Chat.objects.filter(is_custom_chat=True)
+    custom_chats = chats.filter(is_custom_chat=True)
 
     # Create a map of {chat: list of other users in the chat}
     other_user_chats = UserChat.objects.filter(chat__in=chats).exclude(user=request.user)
@@ -431,7 +439,7 @@ def create_custom_chat(request):
             related_id=new_chat.id,
             message=f"{__get_nickname(request.user)} added you to a new custom chat: '{chat_name}'."
         )
-    return redirect('my_chats')
+    return redirect(f'/chat/{new_chat.id}/')
 
 @login_required
 @not_suspended  
