@@ -430,6 +430,30 @@ def my_chats(request):
 
     return render(request, 'marketplace/my_chats.html', context)
 
+@login_required 
+@moderator_required
+def moderator_chats(request):
+    chats = Chat.objects.all().order_by('-created_at')
+    custom_chats = chats.filter(is_custom_chat=True)
+    item_request_chats = chats.filter(is_custom_chat=False)
+    users = CustomUser.objects.all()
+
+    # Create a map of {chat: list of users in the chat}
+    user_chats = UserChat.objects.all()
+    user_map = {chat.id: [] for chat in chats}
+
+    for user_chat in user_chats:
+        user_map[user_chat.chat.id].append(user_chat.user)
+
+    context = {
+        'item_request_chats':item_request_chats,
+        'custom_chats':custom_chats,
+        'user_map':user_map,
+        'users':users,
+    }
+
+    return render(request, 'marketplace/moderator_chats.html', context)
+
 @require_POST
 @login_required
 @not_suspended
@@ -463,7 +487,7 @@ def chat(request, chat_id):
 
     # Checking if user is allowed in the chat
     allowed_user_ids = UserChat.objects.filter(chat = chat).values_list("user", flat=True)
-    if (request.user.id not in allowed_user_ids):
+    if (request.user.id not in allowed_user_ids and not __is_moderator(request.user)):
         return redirect('user_home')
     
     messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
