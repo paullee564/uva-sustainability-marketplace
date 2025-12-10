@@ -156,7 +156,13 @@ def add_listing(request):
 @not_suspended
 def listing_detail(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
-    context = {'listing': listing, 'is_owner': listing.owner.id == request.user.id}
+
+    base_template = __get_base_template(request.user)
+    context = {
+        'listing': listing, 
+        'is_owner': listing.owner.id == request.user.id,
+        'base_template': base_template,
+        }
     return render(request, 'marketplace/listing_detail.html', context)
 
 
@@ -177,6 +183,7 @@ def user_profile(request):
     else:
         form = CustomUserEditForm(instance=request.user)
     
+    base_template = __get_base_template(request.user)
     context = {
         'form': form,
         'email': request.user.email,
@@ -187,6 +194,7 @@ def user_profile(request):
         'biography': request.user.biography,
         'giving_away': request.user.giving_away.all(),
         'looking_for': request.user.looking_for.all(),
+        'base_template': base_template,
     }
     
     return render(request, 'marketplace/user_profile.html', context)
@@ -229,8 +237,12 @@ def delete_account(request):
     if request.method == 'POST':
         request.user.delete()
         return redirect('home')
-        
-    return render(request, 'marketplace/delete_account_confirm.html')
+    
+    base_template = __get_base_template(request.user)
+    context = {
+        'base_template':base_template
+    }
+    return render(request, 'marketplace/delete_account_confirm.html', context)
 
 @login_required
 @not_suspended
@@ -316,9 +328,11 @@ def edit_listing(request, listing_id):
     else:
         form = ListingForm(instance=listing)
 
+    base_template = __get_base_template(request.user)
     context = {
         'form': form,
-        'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html'
+        'is_moderator': is_moderator,
+        'base_template': base_template
     }
 
     return render(request, 'marketplace/edit_listing.html', context)
@@ -348,9 +362,10 @@ def delete_listing(request, listing_id):
         else:
             return redirect('my_listings')
     
+    base_template = __get_base_template(request.user)
     context = {
         'listing': listing,
-        'base': 'marketplace/base_moderator.html' if is_moderator else 'marketplace/base_user.html'
+        'base_template': base_template
     }
         
     return render(request, 'marketplace/delete_confirmation.html', context)
@@ -452,11 +467,12 @@ def chat(request, chat_id):
         return redirect('user_home')
     
     messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
-
+    base_template = __get_base_template(request.user)
     context = {
         'chat': chat, 
         'user':request.user, 
         'messages':messages,
+        'base_template': base_template,
     }
 
     return render(request, 'marketplace/chat.html', context)
