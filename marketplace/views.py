@@ -444,7 +444,7 @@ def moderator_chats(request):
     chats = Chat.objects.all().order_by('-created_at')
     custom_chats = chats.filter(is_custom_chat=True)
     item_request_chats = chats.filter(is_custom_chat=False)
-    users = CustomUser.objects.all()
+    users = CustomUser.objects.all().exclude(id=request.user.id)
 
     # Create a map of {chat: list of users in the chat}
     user_chats = UserChat.objects.all()
