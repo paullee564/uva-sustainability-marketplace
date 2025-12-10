@@ -54,7 +54,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 )()
                 
                 #  Only send one new message notification in sequence
-                if (not (latest_notification.type == 'new_message' 
+                if (latest_notification == None):
+                    await sync_to_async(Notification.objects.create)(
+                            user=userchat.user,
+                            type='new_message',
+                            related_id=self.room_name,
+                            message=f"New messages in '{chat.name}'."
+                            )
+                elif (not (latest_notification.type == 'new_message' 
                     and latest_notification.related_id == int(self.room_name))
                     or (latest_notification.type == 'new_message' 
                     and latest_notification.related_id == int(self.room_name)
