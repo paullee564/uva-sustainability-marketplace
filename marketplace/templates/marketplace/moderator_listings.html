@@ -67,7 +67,7 @@
           </p>
 
           <a href="{% url 'moderator_flag_listing' listing.id %}">
-            {% if user in listing.flagged_by.all %}
+            {% if listing.flagged_by.count > 0 %}
                 <img src="{% static 'marketplace/icons/Flagged-Active.png' %}" alt="Unflag" title="Unflag listing" class="flag">
             {% else %}
                 <img src="{% static 'marketplace/icons/Unflagged-Active.png' %}" alt="Flag" title="Flag listing for moderator review" class="flag">
