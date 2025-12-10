@@ -262,6 +262,10 @@ def user_public_profile(request, user_id):
 @login_required
 @not_suspended
 def my_listings(request):
+    # navigate moderator away
+    if (__is_moderator(request.user)):
+        return redirect('moderator_listings')
+    
     user = request.user
     query = request.GET.get('q', '')
     available = request.GET.get('available')
