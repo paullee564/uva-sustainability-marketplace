@@ -547,6 +547,23 @@ def flag_listing(request, listing_id):
 
 @login_required
 @moderator_required
+def moderator_flag_listing(request, listing_id):
+    # Flags or unflags a listing
+    listing = get_object_or_404(Listing, id=listing_id)
+
+    if request.user in listing.flagged_by.all():
+        # Unflag all
+        listing.flagged_by.clear()
+        listing.save()
+    else:
+        # Flag if unflagged
+        listing.flagged_by.add(request.user)
+        listing.save()
+
+    return redirect(request.META.get('HTTP_REFERER'))
+
+@login_required
+@moderator_required
 def moderator_user_list(request):
     context = {'users': __get_non_moderator_users(request.user, True)}
     return render(request, 'marketplace/moderator_user_list.html', context)

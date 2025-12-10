@@ -66,6 +66,14 @@
             <strong>Owner:</strong> <a href="{% url 'user_public_profile' listing.owner.id %}">{{ listing.owner.nickname }}</a>
           </p>
 
+          <a href="{% url 'moderator_flag_listing' listing.id %}">
+            {% if user in listing.flagged_by.all %}
+                <img src="{% static 'marketplace/icons/Flagged-Active.png' %}" alt="Unflag" title="Unflag listing" class="flag">
+            {% else %}
+                <img src="{% static 'marketplace/icons/Unflagged-Active.png' %}" alt="Flag" title="Flag listing for moderator review" class="flag">
+            {% endif %}
+          </a>
+
           <div class="listing-actions">
             <a
               href="{% url 'edit_listing' listing.id %}"
