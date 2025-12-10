@@ -27,6 +27,7 @@ urlpatterns = [
     path('notifications/', views.notifications_list, name='notifications_list'),
     path('notifications/read/<int:pk>/', views.mark_notification_read, name='mark_notification_read'),
     path('moderator/suspend/<int:user_id>/', views.toggle_user_suspension, name='toggle_user_suspension'),
+    path('moderator/delete-account/<int:user_id>/', views.moderator_delete_account, name='moderator_delete_account'),
 
 
     # Messaging

@@ -10,17 +10,22 @@ tr {
     text-align: left;
 }
 
+.button-container {
+  display: flex;
+  justify-content: left; 
+  align-items: center;
+  gap: 5px;
+}
 </style>
 
 
-<h2>Moderator User Management</h2>
-
-<p>Displays all non-moderator users for management actions.</p>
+<h2>User Management</h2>
 
 <table>
     <thead>
         <tr>
-            <th>Username</th>
+            <th>Name</th>
+            <th>Nickname</th>
             <th>Email</th>
             <th>Status</th>
             <th>Actions</th>
@@ -29,7 +34,8 @@ tr {
     <tbody>
         {% for user_obj in users %}
         <tr>
-            <td>{{ user_obj.username }}</td>
+            <td>{{ user_obj.first_name }} {{ user_obj.last_name }}</td>
+            <td>{{ user_obj.nickname }}</td>
             <td>{{ user_obj.email }}</td>
             <td style="width: 120px;">
                 {% if user_obj.is_suspended %}
@@ -38,15 +44,21 @@ tr {
                     Active
                 {% endif %}
             </td>
-            <td>
+            <td class="button-container">
+                <button class="btn btn-secondary"> View Profile </button>
+                <button class="btn btn-secondary"> Chat </button>
                 <form method="POST" action="{% url 'toggle_user_suspension' user_obj.id %}">
                     {% csrf_token %}
                     <button type="submit" class="btn 
                         {% if user_obj.is_suspended %}btn-primary{% else %}btn-delete{% endif %}">
 
-                        {% if user_obj.is_suspended %}UNSUSPEND{% else %}SUSPEND{% endif %}
+                        {% if user_obj.is_suspended %}Unsuspend{% else %}Suspend{% endif %}
                     </button>
                 </form>
+                <form method="POST" action="{% url 'moderator_delete_account' user_obj.id %}">
+                    {% csrf_token %}
+                <button class="btn btn-delete" onclick="return confirm('Are you sure you want to delete this account?\nName: {{ user_obj.first_name }} {{ user_obj.last_name }}\nNickname: {{ user_obj.nickname }}');"> Delete Account </button>
+                <form></form>
             </td>
         </tr>
         {% empty %}

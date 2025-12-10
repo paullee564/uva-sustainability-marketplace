@@ -538,6 +538,14 @@ def moderator_user_list(request):
 @login_required
 @moderator_required
 @require_POST
+def moderator_delete_account(request, user_id):
+    user = get_object_or_404(CustomUser, id=user_id)
+    user.delete()
+    return redirect('moderator_user_list')
+        
+@login_required
+@moderator_required
+@require_POST
 def toggle_user_suspension(request, user_id):
     user_to_suspend = get_object_or_404(CustomUser, id=user_id)
     user_to_suspend.is_suspended = not user_to_suspend.is_suspended
