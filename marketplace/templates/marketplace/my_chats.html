@@ -72,7 +72,7 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
         {% csrf_token %}
         <div class="custom-chat-bar">
           <div>
-            <p> <strong>Select users to chat with (hold SHIFT to select multiple users):</strong></p>
+            <p> <strong>Select users to chat with (hold SHIFT to select multiple users, CTRL+CLICK to unselect):</strong></p>
             <select required name="selected_user_ids" multiple>
               {% for user in users %}
                 <option value="{{ user.id }}">{{ user.nickname }}</option>
