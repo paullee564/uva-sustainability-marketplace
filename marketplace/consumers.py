@@ -52,7 +52,6 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 latest_notification = await sync_to_async(lambda:  
                     Notification.objects.filter(user = userchat.user).order_by('-created_at').first()
                 )()
-                print(f"{latest_notification.type == 'new_message' } {latest_notification.related_id == int(self.room_name)} { latest_notification.is_read} {latest_notification.related_id} {self.room_name}")
                 
                 #  Only send one new message notification in sequence
                 if (not (latest_notification.type == 'new_message' 
