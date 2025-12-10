@@ -406,6 +406,10 @@ def delete_selected(request):
 @login_required 
 @not_suspended 
 def my_chats(request):
+    # navigate moderator away
+    if (__is_moderator(request.user)):
+        return redirect('moderator_chats')
+
     user_chats = UserChat.objects.filter(user = request.user)
     chats = Chat.objects.filter(id__in=map(lambda user_chat : user_chat.chat.id, user_chats), active=True).order_by('-created_at')
     chats_by_me = chats.filter(created_by = request.user).exclude(is_custom_chat=True)
