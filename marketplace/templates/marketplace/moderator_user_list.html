@@ -45,7 +45,7 @@ tr {
                 {% endif %}
             </td>
             <td class="button-container">
-                <button class="btn btn-secondary"> View Profile </button>
+                <a href="{% url 'user_public_profile' user_obj.id %}" class="btn btn-secondary"> View Profile </a>
                 <button class="btn btn-secondary"> Chat </button>
                 <form method="POST" action="{% url 'toggle_user_suspension' user_obj.id %}">
                     {% csrf_token %}
