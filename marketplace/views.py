@@ -624,14 +624,14 @@ def moderator_create_chat(request, user_id):
     # Look for existing chats
     chats = Chat.objects.filter(is_custom_chat = True, created_by = request.user)
     user_chat = UserChat.objects.filter(chat__in=chats, user = added_user)
-    if (len(user_chat) == 0):
+    if (len(user_chat) == 2 and "Moderator Chat With" in user_chat.first().title):
+        # Get existing chat
+        new_chat = user_chat.first().chat
+    else:
         # Create chat
         new_chat = Chat.objects.create(created_by = request.user, name = f"Moderator Chat With {request.user.nickname}", is_custom_chat = True)
         UserChat.objects.create(user = request.user, chat = new_chat)
         UserChat.objects.create(user = added_user, chat = new_chat)
-    else:
-        # Get existing chat
-        new_chat = user_chat.first().chat
 
 
     Notification.objects.create(
