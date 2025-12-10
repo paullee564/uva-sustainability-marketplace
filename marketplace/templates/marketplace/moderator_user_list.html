@@ -3,7 +3,8 @@
 <style>
 th, td {
     padding: 6px;
-    padding-right: 20px;
+    padding-right: 10px;
+    overflow-wrap: break-word;
 }
 
 tr {
@@ -34,9 +35,9 @@ tr {
     <tbody>
         {% for user_obj in users %}
         <tr>
-            <td>{{ user_obj.first_name }} {{ user_obj.last_name }}</td>
-            <td>{{ user_obj.nickname }}</td>
-            <td>{{ user_obj.email }}</td>
+            <td style="max-width: 200px;">{{ user_obj.first_name }} {{ user_obj.last_name }}</td>
+            <td style="max-width: 200px;">{{ user_obj.nickname }}</td>
+            <td style="max-width: 200px;">{{ user_obj.email }}</td>
             <td style="width: 120px;">
                 {% if user_obj.is_suspended %}
                     <span style="color: red; font-weight: bold;">SUSPENDED</span>
