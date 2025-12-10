@@ -445,11 +445,18 @@ def moderator_chats(request):
     for user_chat in user_chats:
         user_map[user_chat.chat.id].append(user_chat.user)
 
+    if request.GET.get('showactive') == "1":
+        item_request_chats = item_request_chats.exclude(active=False)
+        show_active = True
+    else:
+        show_active = False
+
     context = {
         'item_request_chats':item_request_chats,
         'custom_chats':custom_chats,
         'user_map':user_map,
         'users':users,
+        'show_active': show_active
     }
 
     return render(request, 'marketplace/moderator_chats.html', context)

@@ -29,8 +29,17 @@ Notes: Used the HTML, Javascript, and CSS from the tutorial to create clickable 
     <!-- Tab content -->
     <div id="Item Requests" class="tabcontent">
       <h3>Item Requests</h3>
+      
+      <p>
+        {% if show_active %}
+            <a href="{% url 'moderator_chats' %}" >Show All Chats</a>
+        {% else %}
+            <a href="{% url 'moderator_chats' %}?showactive=1">Show Active Chats Only</a>
+        {% endif %}
+      </p>
+
       {% for chat in item_request_chats %}
-      <p class="chatbox">
+      <p class="chatbox"> 
           <a href="{% url 'chat' chat.id %}">{{ chat.name }}</a> | 
           <a href="{% url 'listing_detail' chat.listing.id %}">View listing</a> |
           Users in Chat: 
