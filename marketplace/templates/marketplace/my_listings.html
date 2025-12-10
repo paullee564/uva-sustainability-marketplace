@@ -24,23 +24,27 @@
       <div class="status-filter">
         <label for="status-select">Show Listings:</label>
         <select id="status-select" onchange="window.location.href = this.value;" class="filter-select">
-            <option value="{% url 'my_listings' %}?available=True" {% if available %}selected{% endif %}>Available</option>
-            <option value="{% url 'my_listings' %}?available=False" {% if not available %}selected{% endif %}>Unavailable</option>
+            <option value="{% url 'my_listings' %}?available=True" {% if available %}selected{% endif %}>Active</option>
+            <option value="{% url 'my_listings' %}?available=False" {% if not available %}selected{% endif %}>Closed</option>
         </select>
       </div>
+      {% if available %}
       <a href="{% url 'add_listing'%}?redirect=my_listings" class="btn btn-primary">Create Listing</a>
       <button type="submit" class="btn btn-delete">Delete Selected</button>
+      {% endif %}
     </div>
     <div class="listings-grid">
       {% for listing in listings %}
 
       <div class="listing-card">
         <div class="checkbox-and-image">
+          {% if available %}
           <input
             type="checkbox"
             name="selected_listings"
             value="{{ listing.id }}"
           />
+          {% endif %}
 
           {% if listing.image %}
           <a href="{% url 'listing_detail' listing.id %}">
@@ -63,7 +67,8 @@
           </h3>
           <p><strong>Category:</strong> {{ listing.get_category_display }}</p>
           <p><strong>Condition:</strong> {{ listing.get_condition_display }}</p>
-
+          
+          {% if available %}
           <div class="listing-actions">
             <a
               href="{% url 'edit_listing' listing.id %}"
@@ -76,6 +81,7 @@
               >Delete</a
             >
           </div>
+          {% endif %}
         </div>
       </div>
       {% empty %}
