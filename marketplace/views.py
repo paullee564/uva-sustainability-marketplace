@@ -698,10 +698,12 @@ def accept_listing_request(request, listing_id, chat_id):
 
         messages = Message.objects.filter(chat_id = chat_id).order_by('created_at')
 
+        base_template = __get_base_template(request.user)
         context = {
             'chat': accepted_chat, 
             'user':request.user, 
             'messages':messages,
+            'base_template':base_template
         }
 
         return render(request, 'marketplace/chat.html', context)
