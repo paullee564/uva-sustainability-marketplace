@@ -22,7 +22,7 @@
     {% csrf_token %}
     <div class="actions-bar">
       <div class="status-filter">
-        <label for="status-select">Show Listings:</label>
+        <label for="status-select">Showing listings that are: </label>
         <select id="status-select" onchange="window.location.href = this.value;" class="filter-select">
             <option value="{% url 'my_listings' %}?available=True" {% if available %}selected{% endif %}>Active</option>
             <option value="{% url 'my_listings' %}?available=False" {% if not available %}selected{% endif %}>Closed</option>
